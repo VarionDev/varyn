@@ -322,6 +322,13 @@ function renderCategoryChart(totals: api.CategoryTotal[]) {
     h("div", { class: "category-chart-list" }, ...sorted.map((item) => {
       const share = total > 0 ? Math.min(100, item.size / total * 100) : 0;
       const openList = () => {
+        // Category totals include every descendant, so show the same recursive
+        // scope in the file list and remove filters that could hide matches.
+        ($("#item-search") as HTMLInputElement).value = "";
+        ($("#min-size") as HTMLInputElement).value = "";
+        ($("#modified-age") as HTMLSelectElement).value = "0";
+        ($("#search-subfolders") as HTMLInputElement).checked = true;
+        ($("#sort-items") as HTMLSelectElement).value = "size-desc";
         ($("#type-filter") as HTMLSelectElement).value = item.category;
         renderList();
         setDiskView("list");

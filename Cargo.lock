@@ -3235,7 +3235,7 @@ dependencies = [
 
 [[package]]
 name = "roomy-app"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "icoextract_rs",
  "roomy-core",
@@ -3255,7 +3255,7 @@ dependencies = [
 
 [[package]]
 name = "roomy-core"
-version = "1.4.2"
+version = "1.4.3"
 dependencies = [
  "blake3",
  "rayon",
