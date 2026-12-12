@@ -32,10 +32,10 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportChanged: "Changed",
     reportSizeDelta: "Total size change",
     reportNoChanges: "No file or folder changes were found.",
-    reportTruncated: "Comparison is partial: a scan exceeded 100,000 items or the change list exceeded 10,000.",
+    reportTruncated: "Comparison is partial: a scan exceeded 1,000,000 items or the change list exceeded 50,000.",
     reportExportCompare: "Export comparison CSV",
     includeSubfolders: "Search subfolders too",
-    reportDifferentScans: "These scans are from different locations and cannot be compared.",
+    reportDifferentScans: "Select two different scans to compare.",
   },
   fa: {
     cleanupChooseMode: "روش پاک‌سازی را انتخاب کنید",
@@ -61,10 +61,10 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportChanged: "تغییریافته",
     reportSizeDelta: "تغییر حجم کل",
     reportNoChanges: "تغییری در فایل‌ها یا پوشه‌ها پیدا نشد.",
-    reportTruncated: "مقایسه کامل نیست: یکی از اسکن‌ها بیش از ۱۰۰٬۰۰۰ مورد یا فهرست تغییرها بیش از ۱۰٬۰۰۰ مورد داشته است.",
+    reportTruncated: "مقایسه کامل نیست: یکی از اسکن‌ها بیش از ۱٬۰۰۰٬۰۰۰ مورد یا فهرست تغییرها بیش از ۵۰٬۰۰۰ مورد داشته است.",
     reportExportCompare: "خروجی CSV مقایسه",
     includeSubfolders: "جست‌وجو در زیرپوشه‌ها",
-    reportDifferentScans: "این اسکن‌ها مربوط به مسیرهای متفاوتی هستند و امکان مقایسه آن‌ها وجود ندارد.",
+    reportDifferentScans: "برای مقایسه، دو اسکن متفاوت را انتخاب کنید.",
   },
   ar: {
     cleanupChooseMode: "اختر طريقة التنظيف",
@@ -90,10 +90,10 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportChanged: "متغير",
     reportSizeDelta: "تغير الحجم الإجمالي",
     reportNoChanges: "لم يتم العثور على تغييرات في الملفات أو المجلدات.",
-    reportTruncated: "المقارنة غير مكتملة: تجاوز أحد الفحصين ١٠٠٬٠٠٠ عنصر أو تجاوزت قائمة التغييرات ١٠٬٠٠٠ عنصر.",
+    reportTruncated: "المقارنة غير مكتملة: تجاوز أحد الفحصين ١٬٠٠٠٬٠٠٠ عنصر أو تجاوزت قائمة التغييرات ٥٠٬٠٠٠ عنصر.",
     reportExportCompare: "تصدير المقارنة بصيغة CSV",
     includeSubfolders: "البحث داخل المجلدات الفرعية",
-    reportDifferentScans: "عمليات الفحص هذه تخص مواقع مختلفة ولا يمكن مقارنتها.",
+    reportDifferentScans: "اختر فحصين مختلفين للمقارنة.",
   },
 };
 

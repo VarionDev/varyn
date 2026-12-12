@@ -209,7 +209,7 @@ pub async fn scan(app: AppHandle, path: PathBuf) -> Result<ScanSummary, String> 
         guarded,
     };
     let root_node = &tree[tree.root()];
-    const MAX_SNAPSHOT_ENTRIES: usize = 250_000;
+    const MAX_SNAPSHOT_ENTRIES: usize = 1_000_000;
     let mut snapshot_entries = Vec::new();
     let mut snapshot_truncated = false;
     for id in tree.descendants(tree.root()) {
@@ -335,7 +335,7 @@ pub fn find_files(
             found.push(FindFile { node: NodeView::new(tree, id), path: tree.path(id) });
         }
         found.sort_by_key(|item| std::cmp::Reverse(item.node.size));
-        found.truncate(100_000);
+        found.truncate(500_000);
         Ok(found)
     })
 }
@@ -641,6 +641,8 @@ fn compare_snapshots(app: &AppHandle, newer_id: &str, older_id: &str) -> Result<
     let reports = settings::load(app).reports;
     let newer_report = reports.iter().find(|r| r.snapshot_id.as_deref() == Some(newer_id)).ok_or("Scan report not found")?;
     let older_report = reports.iter().find(|r| r.snapshot_id.as_deref() == Some(older_id)).ok_or("Scan report not found")?;
+    // Snapshot paths are relative to each scan root, so separate folders or
+    // disks can be compared by their relative structure as well.
     let newer_bytes = newer_report.bytes;
     let older_bytes = older_report.bytes;
     let older_by_path: HashMap<&str, &settings::SnapshotEntry> = older.entries.iter().map(|e| (e.path.as_str(), e)).collect();
@@ -667,8 +669,9 @@ fn compare_snapshots(app: &AppHandle, newer_id: &str, older_id: &str) -> Result<
         }
     }
     changes.sort_by_key(|c| std::cmp::Reverse(c.delta_bytes.unsigned_abs()));
-    let was_capped = changes.len() > 10_000;
-    changes.truncate(10_000);
+    const MAX_COMPARISON_CHANGES: usize = 50_000;
+    let was_capped = changes.len() > MAX_COMPARISON_CHANGES;
+    changes.truncate(MAX_COMPARISON_CHANGES);
     let size_delta = (newer_bytes as i128 - older_bytes as i128).clamp(i64::MIN as i128, i64::MAX as i128) as i64;
     Ok(ScanDiff { added, removed, changed, size_delta, changes, truncated: newer.truncated || older.truncated || was_capped })
 }

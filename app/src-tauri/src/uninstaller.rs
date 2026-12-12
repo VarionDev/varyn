@@ -41,10 +41,16 @@ pub struct ManagedApp {
 pub enum UninstallAction {
     #[cfg(windows)]
     Windows { command_line: String },
+    #[cfg(windows)]
+    Appx { package_full_name: String },
     #[cfg(target_os = "macos")]
     Bundle { path: PathBuf },
+    #[cfg(target_os = "macos")]
+    BrewCask { cask: String },
     #[cfg(target_os = "linux")]
     Flatpak { app_id: String, user_install: bool },
+    #[cfg(target_os = "linux")]
+    Package { manager: String, package_id: String },
 }
 
 pub fn discover() -> Result<Vec<ManagedApp>, String> {
@@ -107,6 +113,26 @@ fn discover_windows() -> Result<Vec<ManagedApp>, String> {
             });
         }
     }
+    // MSIX/Store apps are not represented in the classic uninstall registry.
+    // Query them through the built-in PowerShell cmdlet so Store installs are
+    // visible alongside traditional installers.
+    if let Ok(output) = Command::new("powershell.exe").args([
+        "-NoProfile", "-NonInteractive", "-Command",
+        "Get-AppxPackage | Where-Object { -not $_.NonRemovable } | ForEach-Object { $_.Name + \"`t\" + $_.Version + \"`t\" + $_.Publisher + \"`t\" + $_.PackageFullName }",
+    ]).output() {
+        for line in String::from_utf8_lossy(&output.stdout).lines() {
+            let fields: Vec<_> = line.split('\t').map(str::trim).collect();
+            if fields.len() < 4 || fields[0].is_empty() || fields[3].is_empty() { continue; }
+            let id = format!("MSIX\\{}", fields[3]);
+            if !seen.insert(id.clone()) { continue; }
+            let name = fields[0].to_string();
+            apps.push(ManagedApp {
+                view: InstalledApp { id, name: name.clone(), version: Some(fields[1].into()), publisher: Some(fields[2].into()), size: 0, source: "Windows Store (MSIX)".into(), can_uninstall: true, icon_data: None },
+                action: UninstallAction::Appx { package_full_name: fields[3].to_string() },
+                match_terms: name_terms(&name),
+            });
+        }
+    }
     Ok(apps)
 }
 
@@ -126,10 +152,21 @@ fn discover_macos() -> Result<Vec<ManagedApp>, String> {
             let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Application").to_string();
             let size = tree_size(&path).0;
             apps.push(ManagedApp {
-                view: InstalledApp { id, name: name.clone(), version: None, publisher: None, size, source: "macOS application".into(), can_uninstall: true, icon_data: mac_app_icon(&path) },
+                view: InstalledApp { id, name: name.clone(), version: mac_bundle_version(&path), publisher: None, size, source: "macOS application bundle".into(), can_uninstall: !path.starts_with("/System/"), icon_data: mac_app_icon(&path) },
                 action: UninstallAction::Bundle { path },
                 match_terms: name_terms(&name),
             });
+        }
+    }
+    if let Ok(out) = Command::new("brew").args(["list", "--cask", "--versions"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() {
+            let mut fields = line.split_whitespace();
+            let Some(cask) = fields.next() else { continue; };
+            let version = fields.next().map(str::to_owned);
+            let name = cask.replace('-', " ");
+            let id = format!("homebrew-cask:{cask}");
+            if !seen.insert(id.clone()) { continue; }
+            apps.push(ManagedApp { view: InstalledApp { id, name: name.clone(), version, publisher: None, size: 0, source: "Homebrew Cask".into(), can_uninstall: true, icon_data: None }, action: UninstallAction::BrewCask { cask: cask.into() }, match_terms: name_terms(&name).into_iter().chain(std::iter::once(cask.into())).collect() });
         }
     }
     Ok(apps)
@@ -137,15 +174,15 @@ fn discover_macos() -> Result<Vec<ManagedApp>, String> {
 
 #[cfg(target_os = "linux")]
 fn discover_linux() -> Result<Vec<ManagedApp>, String> {
-    let output = Command::new("flatpak").args(["list", "--app", "--columns=application,name,version,installation"]).output();
-    let Ok(output) = output else { return Ok(Vec::new()); };
-    if !output.status.success() { return Ok(Vec::new()); }
-    let stdout = String::from_utf8_lossy(&output.stdout);
     let mut apps = Vec::new();
-    for line in stdout.lines() {
+    let mut seen = HashSet::new();
+    if let Ok(output) = Command::new("flatpak").args(["list", "--app", "--columns=application,name,version,installation"]).output() {
+      let stdout = String::from_utf8_lossy(&output.stdout);
+      for line in stdout.lines() {
         let fields: Vec<_> = line.split('\t').map(str::trim).collect();
         if fields.len() < 2 || fields[0].is_empty() || fields[1].is_empty() { continue; }
         let app_id = fields[0].to_string();
+        if !seen.insert(format!("flatpak:{app_id}")) { continue; }
         let name = fields[1].to_string();
         let user_install = fields.get(3).is_some_and(|v| v.eq_ignore_ascii_case("user"));
         apps.push(ManagedApp {
@@ -153,8 +190,34 @@ fn discover_linux() -> Result<Vec<ManagedApp>, String> {
             action: UninstallAction::Flatpak { app_id: app_id.clone(), user_install },
             match_terms: name_terms(&name).into_iter().chain(std::iter::once(app_id.clone())).collect(),
         });
+      }
     }
+    discover_linux_packages(&mut apps, &mut seen);
     Ok(apps)
+}
+
+#[cfg(target_os = "linux")]
+fn discover_linux_packages(apps: &mut Vec<ManagedApp>, seen: &mut HashSet<String>) {
+    let mut add = |manager: &str, id: String, name: String, version: Option<String>| {
+        let key = format!("{manager}:{id}");
+        if name.is_empty() || !seen.insert(key) { return; }
+        apps.push(ManagedApp { view: InstalledApp { id: id.clone(), name: name.clone(), version, publisher: None, size: 0, source: manager.into(), can_uninstall: true, icon_data: None }, action: UninstallAction::Package { manager: manager.into(), package_id: id.clone() }, match_terms: name_terms(&name).into_iter().chain(std::iter::once(id)).collect() });
+    };
+    if let Ok(manual) = Command::new("apt-mark").arg("showmanual").output() {
+      let manual: HashSet<String> = String::from_utf8_lossy(&manual.stdout).lines().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned).collect();
+      if let Ok(out) = Command::new("dpkg-query").args(["-W", "-f=${Package}\t${Version}\n"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() { let f: Vec<_> = line.split('\t').collect(); if let Some(id) = f.first().filter(|v| !v.is_empty() && manual.contains(**v)) { add("APT/dpkg (manual)", (*id).into(), (*id).into(), f.get(1).map(|v| (*v).into())); } }
+      }
+    }
+    if let Ok(out) = Command::new("dnf").args(["repoquery", "--userinstalled", "--qf", "%{name}\t%{version}-%{release}"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() { let f: Vec<_> = line.split('\t').collect(); if let Some(id) = f.first().filter(|v| !v.is_empty()) { add("RPM", (*id).into(), (*id).into(), f.get(1).map(|v| (*v).into())); } }
+    }
+    if let Ok(out) = Command::new("pacman").args(["-Qe"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() { let f: Vec<_> = line.split_whitespace().collect(); if let Some(id) = f.first() { add("Pacman", (*id).into(), (*id).into(), f.get(1).map(|v| (*v).into())); } }
+    }
+    if let Ok(out) = Command::new("snap").args(["list"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines().skip(1) { let f: Vec<_> = line.split_whitespace().collect(); if f.len() >= 2 { add("Snap", f[0].into(), f[0].into(), Some(f[1].into())); } }
+    }
 }
 
 pub fn uninstall(app: &ManagedApp) -> Result<(), String> {
@@ -162,8 +225,19 @@ pub fn uninstall(app: &ManagedApp) -> Result<(), String> {
     match &app.action {
         #[cfg(windows)]
         UninstallAction::Windows { command_line } => run_windows_uninstaller(command_line),
+        #[cfg(windows)]
+        UninstallAction::Appx { package_full_name } => {
+            let escaped_name = package_full_name.replace('\'', "''");
+            let status = Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", &format!("Remove-AppxPackage -Package '{escaped_name}'")]).status().map_err(|e| e.to_string())?;
+            if status.success() { Ok(()) } else { Err(format!("MSIX removal returned {status}")) }
+        }
         #[cfg(target_os = "macos")]
         UninstallAction::Bundle { path } => trash::delete(path).map_err(|e| e.to_string()),
+        #[cfg(target_os = "macos")]
+        UninstallAction::BrewCask { cask } => {
+            let status = Command::new("brew").args(["uninstall", "--cask", cask]).status().map_err(|e| e.to_string())?;
+            if status.success() { Ok(()) } else { Err(format!("Homebrew returned {status}")) }
+        }
         #[cfg(target_os = "linux")]
         UninstallAction::Flatpak { app_id, user_install } => {
             let mut command = Command::new("flatpak");
@@ -171,6 +245,18 @@ pub fn uninstall(app: &ManagedApp) -> Result<(), String> {
             command.arg(if *user_install { "--user" } else { "--system" }).arg(app_id);
             let status = command.status().map_err(|e| e.to_string())?;
             if status.success() { Ok(()) } else { Err(format!("Flatpak returned {status}")) }
+        }
+        #[cfg(target_os = "linux")]
+        UninstallAction::Package { manager, package_id } => {
+            let (program, args): (&str, Vec<String>) = match manager.as_str() {
+                "APT/dpkg (manual)" => ("apt-get", vec!["remove".into(), "-y".into(), package_id.clone()]),
+                "RPM" => ("dnf", vec!["remove".into(), "-y".into(), package_id.clone()]),
+                "Pacman" => ("pacman", vec!["-R".into(), "--noconfirm".into(), package_id.clone()]),
+                "Snap" => ("snap", vec!["remove".into(), package_id.clone()]),
+                _ => return Err(format!("Unsupported package manager: {manager}")),
+            };
+            let status = Command::new(program).args(args).status().map_err(|e| e.to_string())?;
+            if status.success() { Ok(()) } else { Err(format!("{manager} returned {status}")) }
         }
     }
 }
@@ -367,6 +453,20 @@ fn mac_app_icon(app: &Path) -> Option<String> {
     pngs.sort_by(|a, b| b.0.cmp(&a.0));
     let png = pngs.first()?.1.as_slice();
     (png.len() <= 2_000_000).then(|| format!("data:image/png;base64,{}", encode_base64(png)))
+}
+
+#[cfg(target_os = "macos")]
+fn mac_bundle_version(app: &Path) -> Option<String> {
+    let plist = fs::read_to_string(app.join("Contents/Info.plist")).ok()?;
+    for key in ["CFBundleShortVersionString", "CFBundleVersion"] {
+        let marker = format!("<key>{key}</key>");
+        let tail = plist.split_once(&marker)?.1;
+        let start = tail.find("<string>")? + "<string>".len();
+        let end = tail[start..].find("</string>")? + start;
+        let value = tail[start..end].trim();
+        if !value.is_empty() { return Some(value.to_string()); }
+    }
+    None
 }
 #[cfg(target_os = "linux")]
 fn flatpak_icon(id: &str) -> Option<String> {

@@ -52,16 +52,17 @@ fn plans() -> Vec<Plan> {
 
     let mut app_cache = Vec::new();
     if let Some(base) = &local {
-        for rel in ["Discord/Cache", "Discord/Code Cache", "Discord/GPUCache", "Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in ["Discord/Cache", "Discord/Code Cache", "Discord/GPUCache", "Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache"] { add_existing(&mut app_cache, base.join(rel)); }
     }
     #[cfg(windows)]
     if let Some(base) = std::env::var_os("APPDATA").map(PathBuf::from) {
-        for rel in ["Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in ["Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache", "npm-cache", "Yarn/Cache"] { add_existing(&mut app_cache, base.join(rel)); }
     }
     if let Some(base) = &home {
-        for rel in [".cache/discord", ".cache/Code/Cache", ".cache/Code/Code Cache", ".cache/Code/GPUCache", ".cache/Slack"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in [".cache/discord", ".cache/Code/Cache", ".cache/Code/Code Cache", ".cache/Code/GPUCache", ".cache/Slack", ".cache/BraveSoftware/Brave-Browser/Default/Cache", ".cache/opera", ".cache/thumbnails", ".cache/pip", ".cache/yarn", ".cargo/registry/cache"] { add_existing(&mut app_cache, base.join(rel)); }
         #[cfg(target_os = "macos")]
         for rel in ["Library/Caches/com.hnc.Discord", "Library/Caches/com.microsoft.VSCode", "Library/Caches/com.tinyspeck.slackmacgap", "Library/Application Support/Code/Cache", "Library/Application Support/Code/Code Cache", "Library/Application Support/Code/GPUCache"] { add_existing(&mut app_cache, base.join(rel)); }
+        add_existing(&mut app_cache, base.join(".npm/_logs"));
     }
     plans.push(Plan { id: "app-cache", roots: app_cache, days: 7, needs_admin: false });
 
@@ -79,7 +80,7 @@ fn plans() -> Vec<Plan> {
         }
     }
     if let Some(base) = &home {
-        for rel in [".cache/google-chrome", ".cache/microsoft-edge", ".cache/chromium"] {
+        for rel in [".cache/google-chrome", ".cache/microsoft-edge", ".cache/chromium", ".cache/BraveSoftware/Brave-Browser"] {
             if let Ok(entries) = std::fs::read_dir(base.join(rel)) {
                 for entry in entries.flatten() { add_existing(&mut browser, entry.path().join("Cache")); }
             }
@@ -87,11 +88,13 @@ fn plans() -> Vec<Plan> {
         let profiles = base.join(".cache/mozilla/firefox");
         if let Ok(entries) = std::fs::read_dir(profiles) { for entry in entries.flatten() { add_existing(&mut browser, entry.path().join("cache2")); } }
         #[cfg(target_os = "macos")]
-        for rel in ["Library/Application Support/Google/Chrome", "Library/Application Support/Microsoft Edge"] {
+        for rel in ["Library/Application Support/Google/Chrome", "Library/Application Support/Microsoft Edge", "Library/Application Support/BraveSoftware/Brave-Browser"] {
             if let Ok(entries) = std::fs::read_dir(base.join(rel).join("User Data")) {
                 for entry in entries.flatten() { add_existing(&mut browser, entry.path().join("Cache/Cache_Data")); }
             }
         }
+        #[cfg(target_os = "macos")]
+        add_existing(&mut browser, base.join("Library/Caches/com.apple.Safari"));
     }
     plans.push(Plan { id: "browser-cache", roots: browser, days: 7, needs_admin: false });
 

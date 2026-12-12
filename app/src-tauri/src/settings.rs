@@ -91,7 +91,9 @@ impl Settings {
 
     pub fn record_scan(&mut self, report: ScanRecord) -> Vec<String> {
         self.reports.insert(0, report);
-        const MAX_REPORTS: usize = 50;
+        // Keep enough history for seasonal comparisons while bounding the
+        // settings file and snapshot directory.
+        const MAX_REPORTS: usize = 100;
         if self.reports.len() > MAX_REPORTS {
             self.reports.drain(MAX_REPORTS..).filter_map(|r| r.snapshot_id).collect()
         } else {

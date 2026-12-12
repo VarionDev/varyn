@@ -1,104 +1,41 @@
-# Roomy: learn Rust by building a disk space analyser you'll actually use
+# Varyn
 
-Your disk is full again. Something is eating it, and you don't know what. This tutorial teaches you Rust from scratch by building **Roomy**, a fast desktop app that answers that question. It scans a disk in seconds, draws what it finds as a treemap, and hunts down the developer junk (`node_modules`, `target/`, `.venv`, Xcode's DerivedData, package caches) that you can throw away without a second thought.
+Varyn is a cross-platform disk space visualizer and cleanup utility, built from the Roomy codebase and customized for Varion. The desktop app supports Windows, macOS, and Linux, with Persian as the default language and English and Arabic available in the interface.
 
-![Roomy showing a folder as a treemap, coloured by file type](chapters/20-package-managers/images/screenshot.png)
+## Features
 
-By the end you'll have a real product. It's small, it's quick, and it runs on macOS, Windows and Linux. The last part of the tutorial ships it: installers, code signing, automatic updates, and Homebrew, winget, Scoop, Flathub, the AUR and crates.io.
+- Scan disks and folders, browse large files in treemap and list views, and filter results.
+- Save scan reports, compare scans by relative paths (including different roots), and export a CSV report.
+- Review cache, temporary file, crash-report, shader-cache, and Windows Update cleanup candidates. Choose recycle-bin or permanent deletion when supported; candidates are listed for review before cleanup.
+- Find installed applications and launch their platform uninstallers. Inventory sources vary by OS: Windows uninstall registry and removable MSIX packages; macOS applications in `/Applications` and the current user's Applications folder; Linux Flatpak, manually installed APT packages, RPM, Pacman, and Snap.
+- After uninstalling, search likely app-data locations for leftovers and let the user review them before cleanup.
+- Show elevated status in the window chrome and support custom branding.
 
-Roomy is by Pravin Paratey. Its home is [github.com/pravin/roomy](https://github.com/pravin/roomy).
+Package-manager inventory is best-effort and can include command-line tools. Package managers may ask for administrator authentication or reject removal. macOS app removal moves the selected bundle to the trash. Leftover data is never removed without review.
 
-## What it does
+## Install
 
-- **Scans fast.** It uses every core you have. On an Apple Silicon Mac it adds up half a million files in under three seconds, about three times quicker than `du`.
-- **Shows you where the space went.** A treemap gives every file a box sized by how much space it takes, coloured by type, with folders nested inside folders. Click to pick a box, double-click to go inside.
-- **Finds developer junk.** It finds build folders and caches that your tools will happily make again, totals them up, and moves the lot to the Trash in one go.
-- **Finds duplicates.** It looks for files that are byte for byte the same, without reading every byte of every file.
-- **Is safe.** Nothing is ever deleted outright. It all goes to the Trash or Recycle Bin, and you can put it back.
-- **Feels like a proper desktop app.** It has a native menu bar with keyboard shortcuts for everything: scan a folder (⌘O), scan again (⌘R), switch views (⌘1 to ⌘3), go up a folder (⌘↑), show in Finder, copy a path, move to the Trash (⌘⌫).
-- **Has a command line tool too.** `roomy ~/Code`, `roomy junk --clean` and `roomy dupes` do the same jobs in a terminal.
+Download the installer for your operating system from the [Varyn GitHub Releases](https://github.com/VarionDev/Varyn/releases) page. On Windows, use the `.msi` or setup executable; on macOS, use the `.dmg`; on Linux, use the Debian package. The release workflow currently creates a draft release; a maintainer must review and publish it.
 
-## How it works
+## Development
 
-Every chapter is a folder you can build on its own. Chapter 2 starts from a copy of chapter 1 and adds to it, chapter 3 starts from chapter 2, and so on, so the last folder is the finished program. Each folder has a `README.md` with the lesson. Read it right here on GitHub, then run the code next to it. If you get stuck, open the next folder and see how I did it.
+Requirements: Rust stable, Node.js 22, and the platform libraries required by Tauri 2. On Windows:
 
-You need to have programmed before, in any language. You don't need to know any Rust. That's what we're here for. [Chapter 1](chapters/01-hello-cargo/README.md) explains how to install it.
-
-From chapter 4 on, Roomy is a [Tauri](https://tauri.app) app. Rust does the real work: scanning, laying out the treemap, finding junk and duplicates. A thin TypeScript page draws the results in the system's own web view. There's no Electron and no bundled browser, so the finished app is a few megabytes.
-
-To run a chapter from 4 onwards:
-
-```text
-cd chapters/12-drawing-the-treemap/app
-npm install
+```powershell
+cd E:\code\roomy
+cd app
+npm ci
 npm run tauri dev
 ```
 
-And its command line tool, from the chapter folder:
+Build the frontend with `npm run build`. From the repository root, validate Rust with `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`.
 
-```text
-cargo run --release -p roomy -- ~/Code
-```
+## Releases and updates
 
-## The chapters
+The release workflow builds Windows, macOS, and Linux packages when a `v*` tag matches the versions in Cargo, npm, and Tauri manifests. It creates a draft release. Automatic updates require a Tauri updater signing key pair: store the public key as the `VARYN_UPDATER_PUBLIC_KEY` repository variable and the private key and password as GitHub Actions secrets. Never commit the private key. Windows signing and Apple signing/notarization require additional certificates and secrets. Setup details are in [`.github/RELEASE.md`](.github/RELEASE.md).
 
-### Part 1: Getting started
+The updater endpoint defaults to `VarionDev/Varyn`; update `app/src-tauri/tauri.conf.json` if the repository changes. Unsigned builds may show operating-system trust warnings.
 
-Cargo, files and folders, errors, and a window.
+## License
 
-1. [Hello, Cargo](chapters/01-hello-cargo/README.md)
-2. [Walking a folder](chapters/02-walking-a-folder/README.md)
-3. [When things go wrong](chapters/03-when-things-go-wrong/README.md)
-4. [A window of your own](chapters/04-a-window-of-your-own/README.md)
-
-### Part 2: The scanner
-
-Trees, threads, live progress, and the truth about file sizes.
-
-5. [A tree Rust is happy with](chapters/05-a-tree-rust-is-happy-with/README.md)
-6. [Going parallel](chapters/06-going-parallel/README.md)
-7. [Live progress](chapters/07-live-progress/README.md)
-8. [Sizes that don't lie](chapters/08-sizes-that-dont-lie/README.md)
-9. [Race day](chapters/09-race-day/README.md)
-
-### Part 3: Seeing it
-
-A list you can browse, a treemap you can click, and colours that mean something.
-
-10. [The list view](chapters/10-the-list-view/README.md)
-11. [Squarified treemaps](chapters/11-squarified-treemaps/README.md)
-12. [Drawing the treemap](chapters/12-drawing-the-treemap/README.md)
-13. [File types](chapters/13-file-types/README.md)
-
-### Part 4: Cleaning up
-
-Deleting safely, developer junk, and duplicate files.
-
-14. [Safe delete](chapters/14-safe-delete/README.md)
-15. [Developer mode](chapters/15-developer-mode/README.md)
-16. [Duplicates](chapters/16-duplicates/README.md)
-
-### Part 5: Ship it
-
-Settings, installers, signing, updates, and getting it into people's package managers.
-
-17. [Settings and polish](chapters/17-settings-and-polish/README.md)
-18. [Installers and signing](chapters/18-installers-and-signing/README.md)
-19. [Auto-update](chapters/19-auto-update/README.md)
-20. [Package managers](chapters/20-package-managers/README.md)
-
-## Installing Roomy
-
-The release workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml) builds installers for every platform whenever a version tag is pushed. Once a release is out, download it from the [releases page](https://github.com/pravin/roomy/releases). The Homebrew, winget, Scoop, AUR and Flathub manifests are in [`chapters/20-package-managers/packaging`](chapters/20-package-managers/packaging), and chapter 20 explains how to get them listed.
-
-## Also by me
-
-If you'd rather learn how Windows programs work underneath, [DrawLite](https://github.com/pravin/win32) is a twenty chapter tutorial that builds a paint program in C with nothing but the Win32 API.
-
-## Licence
-
-The code is released under the [Apache License 2.0](LICENSE). If you use it in something of your own, keep the [`NOTICE`](NOTICE) file with it. The text of the tutorial is by Pravin Paratey and is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-## Testing, honestly
-
-Every chapter builds without warnings and passes its tests (`cargo clippy -- -D warnings` and `cargo test`) on macOS, and I've used the finished app on real disks with millions of files. The GitHub Actions workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) builds and tests every chapter on Linux, macOS and Windows on each push. Windows and Linux haven't had the same hands-on use as macOS yet, so if something behaves differently there, please [open an issue](https://github.com/pravin/roomy/issues).
+See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the upstream license and attribution.
