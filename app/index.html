@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Varyn</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div class="window-chrome">
+      <div class="window-brand" data-tauri-drag-region><img src="/logo.png" alt="" /><span id="admin-badge" class="admin-badge" hidden>Admin</span><span>Varyn</span></div>
+      <div class="window-drag" data-tauri-drag-region></div>
+      <label class="language-picker"><span>Language / &#x632;&#x628;&#x627;&#x646; / &#x627;&#x644;&#x644;&#x63A;&#x629;</span><select id="language"><option value="en">English</option><option value="fa">&#x641;&#x627;&#x631;&#x633;&#x6CC;</option><option value="ar">&#x627;&#x644;&#x639;&#x631;&#x628;&#x64A;&#x629;</option></select></label>
+      <div class="window-actions">
+        <button id="win-minimize" class="window-action" data-i18n-title="minimize" data-i18n-aria="minimize" aria-label="Minimize" title="Minimize">&#8722;</button>
+        <button id="win-maximize" class="window-action" data-i18n-title="maximize" data-i18n-aria="maximize" aria-label="Maximize" title="Maximize">&#9633;</button>
+        <button id="win-close" class="window-action close" data-i18n-title="close" data-i18n-aria="close" aria-label="Close" title="Close">&#215;</button>
+      </div>
+    </div>
+    <div id="update" class="banner" hidden></div>
+
+    <section id="start" class="screen">
+      <div class="start">
+        <header class="hero">
+          <img src="/logo.png" alt="" width="64" height="64" />
+          <h1>Varyn</h1>
+          <p data-i18n="tagline">See what's filling your disk.</p>
+        </header>
+        <h2 class="section-title"><span data-i18n="scan">Scan</span></h2>
+        <div id="places" class="places"></div>
+        <div class="start-actions">
+          <button id="choose" class="primary" data-icon="folder"><span data-i18n="choose">Choose a folder&#x2026;</span></button>
+          <button id="open-settings" class="ghost" data-icon="settings"><span data-i18n="settings">Settings</span></button>
+          <button id="open-reports" class="ghost" data-i18n="reports">Scan reports</button>
+          <button id="open-cleanup" class="primary" data-icon="trash"><span data-i18n="cleanup">Cleanup</span></button>
+          <button id="open-apps" class="ghost" data-icon="apps"><span id="open-apps-label">Apps</span></button>
+        </div>
+        <div id="recent" class="recent"></div>
+        <footer class="credit">
+          <span data-i18n="authorCredit">By Varion</span>
+          <nav class="credit-links" aria-label="Social links">
+            <a class="credit-icon" href="https://github.com/VarionDev" target="_blank" rel="noopener noreferrer" data-i18n-title="githubLink" data-i18n-aria="githubLink" aria-label="GitHub" title="GitHub">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.23 3.27.94.1-.73.39-1.23.72-1.52-2.49-.28-5.1-1.25-5.1-5.55 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.11 2.98.72.79 1.15 1.79 1.15 3.02 0 4.31-2.61 5.26-5.11 5.54.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+            </a>
+            <a class="credit-icon" href="https://t.me/Varion_A" target="_blank" rel="noopener noreferrer" data-i18n-title="telegramLink" data-i18n-aria="telegramLink" aria-label="Telegram" title="Telegram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 3.3 2.8 10.6c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.7c.2.7.1 1 .8 1 .5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.7-.8l3.2-15.1c.3-1.4-.5-2-1.5-1.6ZM9.1 13.4l10.3-6.5c.5-.3.9-.1.6.2l-8.6 8-.3 3.2-2-4.9Z"/></svg>
+            </a>
+          </nav>
+          <span id="version"></span>
+        </footer>
+      </div>
+    </section>
+
+    <section id="scanning" class="screen" hidden>
+      <div class="scanning">
+        <div class="pulse"><img src="/logo.png" alt="" width="56" height="56" /></div>
+        <p class="big" id="scan-bytes">0 B</p>
+        <p class="stats"><span id="scan-files">0 files</span> · <span id="scan-time">0.0 s</span></p>
+        <div class="progress" id="scan-progress" hidden><div></div></div>
+        <p class="current" id="scan-current"></p>
+        <button id="cancel" class="ghost" data-i18n="cancel">Cancel</button>
+      </div>
+    </section>
+
+    <section id="results" class="screen" hidden>
+      <header class="toolbar">
+        <img src="/logo.png" alt="Varyn" width="22" height="22" class="brand" />
+        <button id="up" class="icon-only" title="Up one folder (Backspace)" data-icon="up"></button>
+        <nav id="crumbs" class="crumbs"></nav>
+        <div class="tabs" role="tablist">
+          <button id="cleanup-from-results" data-i18n="cleanup">Cleanup</button>
+          <button data-tab="map" class="active" data-icon="map"><span data-i18n="disk">Disk</span></button>
+          <button data-tab="junk" data-icon="sparkle"><span data-i18n="junk">Developer junk</span> <span id="junk-badge" class="count" hidden></span></button>
+          <button data-tab="dupes" data-icon="copies"><span data-i18n="duplicates">Duplicates</span></button>
+        </div>
+        <button id="rescan" class="icon-only" title="Scan again" data-icon="refresh"></button>
+        <button id="new-scan" class="ghost" title="Scan another folder or disk (⇧⌘N)" data-icon="plus"><span data-i18n="newScan">New scan</span></button>
+      </header>
+
+      <div id="tab-map" class="tab map-tab">
+        <nav class="disk-view-switch" role="tablist" aria-label="Disk views">
+          <button type="button" role="tab" aria-selected="true" data-disk-view="chart" class="active" data-i18n="viewChart">Categories</button>
+          <button type="button" role="tab" aria-selected="false" data-disk-view="list" data-i18n="viewList">File list</button>
+          <button type="button" role="tab" aria-selected="false" data-disk-view="map" data-i18n="viewMap">Treemap</button>
+        </nav>
+        <section id="chart-view" class="disk-view category-view"></section>
+        <aside id="list-view" class="disk-view list-pane" hidden>
+          <div class="filters">
+            <input id="item-search" type="search" data-i18n-placeholder="search" placeholder="Search names…" />
+            <select id="type-filter" aria-label="File type"><option value="all" data-i18n="allTypes">All types</option><option value="folder" data-i18n="categoryFolder">Folders</option><option value="video" data-i18n="categoryVideo">Video</option><option value="image" data-i18n="categoryImage">Images</option><option value="audio" data-i18n="categoryAudio">Audio</option><option value="archive" data-i18n="categoryArchive">Archives</option><option value="document" data-i18n="categoryDocument">Documents</option><option value="code" data-i18n="categoryCode">Code</option><option value="app" data-i18n="categoryApp">Apps</option><option value="other" data-i18n="categoryOther">Other</option></select>
+            <input id="min-size" type="number" min="0" step="1" data-i18n-placeholder="minSize" placeholder="Minimum size (MB)" />
+            <select id="modified-age" aria-label="Last modified"></select>
+            <label class="filter-toggle"><input id="search-subfolders" type="checkbox" /><span id="search-subfolders-label"></span></label>
+            <select id="sort-items" aria-label="Sort"><option value="size-desc" data-i18n="sortLarge">Largest first</option><option value="size-asc" data-i18n="sortSmall">Smallest first</option><option value="name-asc" data-i18n="sortName">Name</option></select>
+            <button id="clear-filters" class="ghost" data-i18n="clearFilters">Clear</button>
+          </div>
+          <div class="list-head"><span data-i18n="name">Name</span><span data-i18n="size">Size</span></div>
+          <div id="list" class="list"></div>
+        </aside>
+        <div id="map-view" class="disk-view map-area" hidden>
+          <div class="map-wrap"><canvas id="map"></canvas></div>
+          <div id="legend" class="legend"></div>
+        </div>
+      </div>
+      <div id="tab-junk" class="tab panel" hidden></div>
+      <div id="tab-dupes" class="tab panel" hidden></div>
+
+      <footer id="details" class="details"></footer>
+    </section>
+
+    <section id="cleanup" class="screen" hidden>
+      <header class="cleanup-toolbar"><button id="cleanup-back" class="ghost" data-i18n="cleanupBack">Back</button><div class="cleanup-brand"><img src="/logo.png" alt="" width="24" height="24"/><strong>Varyn</strong></div><button id="cleanup-rescan" class="ghost" data-icon="refresh"><span data-i18n="cleanupAgain">Scan again</span></button></header>
+      <main class="cleanup-main">
+        <p class="eyebrow" data-i18n="cleanup">Cleanup</p>
+        <div class="cleanup-heading"><div><h1 data-i18n="cleanupTitle">Make room for what matters.</h1><p data-i18n="cleanupIntro">Review old temporary files and rebuildable caches before cleaning.</p></div><div class="cleanup-total"><span id="cleanup-total-label" data-i18n="cleanupFound">Found</span><strong id="cleanup-total">0 B</strong><span data-i18n="cleanupSafe">safe to clean</span></div></div>
+        <div id="cleanup-admin" class="cleanup-admin" hidden><span class="admin-icon">!</span><div><strong data-i18n="cleanupAdmin">Needs administrator access</strong><p data-i18n="cleanupAdminHint">Windows keeps update leftovers protected.</p></div><button id="cleanup-admin-restart" class="ghost" data-i18n="cleanupRestartAdmin">Restart as administrator</button></div>
+        <p class="cleanup-note"><span aria-hidden="true">ⓘ</span> <span data-i18n="cleanupCloseApps">Some files may be locked while their apps are open.</span></p>
+        <div id="cleanup-groups" class="cleanup-groups"><div class="cleanup-loading" data-i18n="cleanupWorking">Finding cleanable files…</div></div>
+      </main>
+      <footer class="cleanup-footer"><div><span data-i18n="cleanupSelected">Selected to clean</span><strong id="cleanup-selected-total">0 B</strong></div><button id="cleanup-run" class="primary" disabled><span data-i18n="cleanupButton">Clean selected</span></button></footer>
+    </section>
+
+    <section id="apps" class="screen" hidden>
+      <header class="cleanup-toolbar"><button id="apps-back" class="ghost"></button><div class="cleanup-brand"><img src="/logo.png" alt="" width="24" height="24"/><strong>Varyn</strong></div><button id="apps-refresh" class="ghost" data-icon="refresh"></button></header>
+      <main class="apps-main">
+        <p class="eyebrow" id="apps-eyebrow"></p>
+        <div class="apps-heading"><div><h1 id="apps-title"></h1><p id="apps-intro"></p></div><input id="apps-search" type="search" autocomplete="off" /></div>
+        <p id="apps-platform-note" class="apps-platform-note" hidden></p>
+        <p id="apps-status" class="app-status" role="status" hidden></p>
+        <div class="apps-layout"><div id="apps-list" class="apps-list"></div><aside id="apps-detail" class="apps-detail"></aside></div>
+      </main>
+    </section>
+
+    <div id="tooltip" class="tooltip" hidden></div>
+
+    <dialog id="settings">
+      <form method="dialog" class="settings">
+        <h2 data-i18n="settings">Settings</h2>
+        <label class="check">
+          <input type="checkbox" id="set-one-fs" />
+          <span data-i18n="stay">Stay on one drive</span>
+          <small data-i18n="stayHelp">Don't scan other disks or network shares mounted inside a folder.</small>
+        </label>
+        <label>
+          <span data-i18n="theme">Appearance</span>
+          <select id="set-theme"><option value="system" data-i18n="themeSystem">System</option><option value="light" data-i18n="themeLight">Light</option><option value="dark" data-i18n="themeDark">Dark</option></select>
+        </label>
+        <label>
+          <span data-i18n="ignore">Ignore duplicates smaller than</span>
+          <select id="set-min-dupe">
+            <option value="100000">100 KB</option>
+            <option value="1000000">1 MB</option>
+            <option value="10000000">10 MB</option>
+            <option value="100000000">100 MB</option>
+          </select>
+        </label>
+        <div>
+          <span data-i18n="never">Never scan</span>
+          <ul id="set-exclude" class="exclude"></ul>
+          <button type="button" id="set-add-exclude" class="ghost" data-icon="plus"><span data-i18n="add">Add folder&#x2026;</span></button>
+        </div>
+        <footer>
+          <button value="cancel" class="ghost" data-i18n="cancel">Cancel</button>
+          <button value="save" id="set-save" class="primary" data-i18n="save">Save</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="reports-dialog"><form method="dialog" class="settings reports"><h2 data-i18n="reportHistory">Recent scans</h2><div id="report-list"></div><div class="report-compare-selectors"><label><span id="report-current-label"></span><select id="report-current"></select></label><label><span id="report-previous-label"></span><select id="report-previous"></select></label></div><div id="report-diff"></div><footer><button type="button" id="report-compare" class="ghost" data-i18n="compareScans">Compare scans</button><button type="button" id="report-export-diff" class="ghost"></button><button type="button" id="report-export" class="ghost" data-i18n="exportCsv">Export CSV</button><button value="close" class="primary" data-i18n="cancel">Close</button></footer></form></dialog>
+
+    <dialog id="cleanup-mode-dialog"><form class="settings" method="dialog"><h2>Choose how to clean</h2><p>Choose whether to move selected files to the Recycle Bin or delete them permanently.</p><div class="cleanup-mode-options"><button type="button" class="primary" data-cleanup-mode="recycle">Move to Recycle Bin</button><button type="button" class="danger" data-cleanup-mode="permanent">Delete permanently</button></div><footer><button type="button" id="cleanup-mode-cancel" class="ghost" data-i18n="cancel">Cancel</button></footer></form></dialog>
+
+    <div id="trashing" class="trashing" hidden>
+      <div class="trashing-box">
+        <p class="big" id="trash-title"></p>
+        <div class="progress"><div></div></div>
+        <p class="stats" id="trash-stats"></p>
+        <button id="trash-cancel" class="ghost">Stop</button>
+      </div>
+    </div>
+  </body>
+</html>

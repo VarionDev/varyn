@@ -1,0 +1,89 @@
+name: Publish Varyn release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release for ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundle: nsis
+            args: ''
+          - os: macos-latest
+            bundle: dmg
+            args: --target universal-apple-darwin
+          - os: ubuntu-24.04
+            bundle: deb
+            args: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Check release version
+        run: node .github/scripts/check-release.mjs
+      - name: Verify updater signing configuration
+        run: node .github/scripts/check-updater-secrets.mjs
+        env:
+          VARYN_UPDATER_PUBLIC_KEY: ${{ vars.VARYN_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf libwebkit2gtk-4.1-dev
+      - name: Install frontend dependencies
+        working-directory: app
+        run: npm ci
+      - name: Configure this project's updater key
+        run: node .github/scripts/configure-updater.mjs
+        env:
+          VARYN_UPDATER_PUBLIC_KEY: ${{ vars.VARYN_UPDATER_PUBLIC_KEY }}
+          VARYN_WINDOWS_CERTIFICATE_THUMBPRINT: ${{ vars.VARYN_WINDOWS_CERTIFICATE_THUMBPRINT }}
+      - name: Import Windows code-signing certificate
+        if: runner.os == 'Windows' && vars.VARYN_WINDOWS_CERTIFICATE_THUMBPRINT != ''
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $certificatePath = Join-Path $env:RUNNER_TEMP 'varyn-signing.pfx'
+          [IO.File]::WriteAllBytes($certificatePath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          Import-PfxCertificate -FilePath $certificatePath -CertStoreLocation Cert:\CurrentUser\My -Password $password | Out-Null
+          Remove-Item -LiteralPath $certificatePath -Force
+      - name: Build and attach signed installer
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: app
+          tagName: ${{ github.ref_name }}
+          releaseName: Varyn ${{ github.ref_name }}
+          releaseBody: Installers and signed updater packages for Windows, macOS, and Linux.
+          releaseDraft: true
+          includeUpdaterJson: true
+          args: --bundles ${{ matrix.bundle }} --config ../.github/tauri-release.conf.json ${{ matrix.args }}

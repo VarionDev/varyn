@@ -1,0 +1,63 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Varyn",
+  "version": "1.3.1",
+  "identifier": "com.variondev.varyn",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Varyn",
+        "decorations": false,
+        "width": 1180,
+        "height": 760,
+        "minWidth": 760,
+        "minHeight": 520
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Utility",
+    "shortDescription": "Varyn disk analyzer by Varion",
+    "longDescription": "Varyn analyzes disk usage and helps safely find duplicate files and temporary developer files.",
+    "copyright": "Copyright 2026 Varion",
+    "resources": ["../../LICENSE", "../../NOTICE"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    },
+    "linux": {
+      "deb": {
+        "depends": []
+      }
+    },
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "CONFIGURE_VARYN_UPDATER_PUBLIC_KEY_IN_GITHUB_VARIABLES",
+      "endpoints": [
+        "https://github.com/VarionDev/Varyn/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
+

@@ -1,0 +1,29 @@
+[package]
+name = "roomy-app"
+description = "Varyn disk analyzer by Varion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+roomy-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+trash.workspace = true
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+sysinfo = { version = "0.40", default-features = false, features = ["disk"] }
+
+[target."cfg(windows)".dependencies]
+winreg = "0.56.0"
+icoextract_rs = "0.1.2"
