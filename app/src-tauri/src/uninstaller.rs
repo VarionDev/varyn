@@ -385,6 +385,7 @@ fn registry_backup(hive: &str, key: &str, view: u32) -> Option<String> {
     (status.success() && path.metadata().is_ok()).then(|| path.to_string_lossy().into_owned())
 }
 
+#[cfg(windows)]
 fn read_registered_icon(value: String) -> Option<String> {
     let value = value.trim().trim_matches('"');
     let path = value.rsplit_once(',').map_or(value, |(path, _)| path).trim_matches('"');
@@ -407,9 +408,6 @@ fn read_registered_icon(value: String) -> Option<String> {
 
 #[cfg(windows)]
 fn expand_icon_path(path: &str) -> String { expand_windows_environment(path) }
-#[cfg(not(windows))]
-fn expand_icon_path(path: &str) -> String { path.to_string() }
-
 fn encode_base64(data: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(data.len().div_ceil(3) * 4);

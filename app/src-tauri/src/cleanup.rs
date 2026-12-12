@@ -125,9 +125,6 @@ fn is_elevated() -> bool {
     unsafe { IsUserAnAdmin() != 0 }
 }
 
-#[cfg(not(windows))]
-fn is_elevated() -> bool { false }
-
 fn collect(root: &Path, dir: &Path, cutoff: SystemTime, depth: usize, files: &mut Vec<(PathBuf, u64)>) {
     if depth > 24 || files.len() >= 150_000 { return; }
     let Ok(entries) = std::fs::read_dir(dir) else { return; };
