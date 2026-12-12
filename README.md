@@ -1,41 +1,116 @@
-# Varyn
+<div align="center">
 
-Varyn is a cross-platform disk space visualizer and cleanup utility, built from the Roomy codebase and customized for Varion. The desktop app supports Windows, macOS, and Linux, with Persian as the default language and English and Arabic available in the interface.
+<img src=".github/assets/readme/banner.svg" width="100%" alt="Varyn: disk space visualizer and cleanup utility for Windows, macOS and Linux">
 
-## Features
+![Tauri 2](https://img.shields.io/badge/Tauri_2-0C2415?style=for-the-badge) ![Rust](https://img.shields.io/badge/Rust-14A53C?style=for-the-badge) ![Apache-2.0](https://img.shields.io/badge/Apache--2.0-0FA838?style=for-the-badge)
+
+**A cross-platform disk space visualizer and cleanup utility,<br>built from the Roomy codebase and customized for Varion.**
+
+The interface speaks **Persian** (default), **English** and **Arabic**.
+
+[**Download**](https://github.com/VarionDev/Varyn/releases) · [Features](#features) · [Install](#install) · [Development](#development) · [License](#license)
+
+</div>
+
+<img src=".github/assets/readme/divider.svg" width="100%" alt="">
+
+<a id="features"></a>
+<img src=".github/assets/readme/h-features.svg" width="100%" alt="Features">
+
+<img src=".github/assets/readme/features.svg" width="100%" alt="Feature overview, described in text below">
+
+<details>
+<summary><b>Full feature details</b></summary>
 
 - Scan disks and folders, browse large files in treemap and list views, and filter results.
 - Save scan reports, compare scans by relative paths (including different roots), and export a CSV report.
 - Review cache, temporary file, crash-report, shader-cache, and Windows Update cleanup candidates. Choose recycle-bin or permanent deletion when supported; candidates are listed for review before cleanup.
-- Find installed applications and launch their platform uninstallers. Inventory sources vary by OS: Windows uninstall registry and removable MSIX packages; macOS applications in `/Applications` and the current user's Applications folder; Linux Flatpak, manually installed APT packages, RPM, Pacman, and Snap.
+- Find installed applications and launch their platform uninstallers. Inventory sources vary by OS (see below).
 - After uninstalling, search likely app-data locations for leftovers and let the user review them before cleanup.
 - Show elevated status in the window chrome and support custom branding.
 
-Package-manager inventory is best-effort and can include command-line tools. Package managers may ask for administrator authentication or reject removal. macOS app removal moves the selected bundle to the trash. Leftover data is never removed without review.
+</details>
 
-## Install
+### Where the app inventory comes from
 
-Download the installer for your operating system from the [Varyn GitHub Releases](https://github.com/VarionDev/Varyn/releases) page. On Windows, use the `.msi` or setup executable; on macOS, use the `.dmg`; on Linux, use the Debian package. The release workflow currently creates a draft release; a maintainer must review and publish it.
+| Platform | Sources |
+|:--|:--|
+| **Windows** | Uninstall registry, removable MSIX packages |
+| **macOS** | `/Applications` and the current user's Applications folder |
+| **Linux** | Flatpak, manually installed APT packages, RPM, Pacman, Snap |
 
-## Development
+> [!NOTE]
+> Package-manager inventory is best-effort and can include command-line tools. Package managers may ask for administrator authentication or reject removal. macOS app removal moves the selected bundle to the trash.
 
-Requirements: Rust stable, Node.js 22, and the platform libraries required by Tauri 2. On Windows:
+> [!IMPORTANT]
+> Leftover data is never removed without review. Permanent deletion cannot be undone.
+
+<img src=".github/assets/readme/divider.svg" width="100%" alt="">
+
+<a id="install"></a>
+<img src=".github/assets/readme/h-install.svg" width="100%" alt="Install">
+
+Download the installer for your operating system from [**Varyn GitHub Releases**](https://github.com/VarionDev/Varyn/releases).
+
+| Windows | macOS | Linux |
+|:-:|:-:|:-:|
+| `.msi` or setup `.exe` | `.dmg` | Debian package `.deb` |
+
+The release workflow currently creates a **draft** release; a maintainer must review and publish it.
+
+<img src=".github/assets/readme/divider.svg" width="100%" alt="">
+
+<a id="development"></a>
+<img src=".github/assets/readme/h-dev.svg" width="100%" alt="Development">
+
+**Requirements:** Rust stable, Node.js 22, and the platform libraries required by Tauri 2.
 
 ```powershell
-cd E:\code\roomy
-cd app
+git clone https://github.com/VarionDev/Varyn.git
+cd Varyn/app
 npm ci
 npm run tauri dev
 ```
 
-Build the frontend with `npm run build`. From the repository root, validate Rust with `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`.
+Build the frontend with `npm run build`. From the repository root, validate Rust with:
 
-## Releases and updates
+```powershell
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
 
-The release workflow builds Windows, macOS, and Linux packages when a `v*` tag matches the versions in Cargo, npm, and Tauri manifests. It creates a draft release. Automatic updates require a Tauri updater signing key pair: store the public key as the `VARYN_UPDATER_PUBLIC_KEY` repository variable and the private key and password as GitHub Actions secrets. Never commit the private key. Windows signing and Apple signing/notarization require additional certificates and secrets. Setup details are in [`.github/RELEASE.md`](.github/RELEASE.md).
+<img src=".github/assets/readme/divider.svg" width="100%" alt="">
+
+<a id="releases-and-updates"></a>
+<img src=".github/assets/readme/h-release.svg" width="100%" alt="Releases and Updates">
+
+The release workflow builds Windows, macOS, and Linux packages when a `v*` tag matches the versions in the Cargo, npm, and Tauri manifests. It creates a draft release.
+
+Automatic updates require a Tauri updater signing key pair:
+
+| What | Where to store it |
+|:--|:--|
+| Public key | `VARYN_UPDATER_PUBLIC_KEY` repository variable |
+| Private key and password | GitHub Actions secrets |
+
+> [!CAUTION]
+> Never commit the private key.
+
+Windows signing and Apple signing/notarization require additional certificates and secrets. Setup details are in [`.github/RELEASE.md`](.github/RELEASE.md).
 
 The updater endpoint defaults to `VarionDev/Varyn`; update `app/src-tauri/tauri.conf.json` if the repository changes. Unsigned builds may show operating-system trust warnings.
 
-## License
+<img src=".github/assets/readme/divider.svg" width="100%" alt="">
+
+<a id="license"></a>
+<img src=".github/assets/readme/h-license.svg" width="100%" alt="License">
 
 See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the upstream license and attribution.
+
+<div align="center">
+
+**Built with care by Varion.**<br>
+Think • Build • Evolve
+
+</div>
