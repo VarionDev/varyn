@@ -5,7 +5,7 @@ type ExtraKey =
   | "cleanupConfirmRecycle" | "cleanupConfirmPermanent" | "cleanupDoneRecycle" | "cleanupDonePermanent"
   | "modifiedAge" | "modifiedAny" | "modified30" | "modified90" | "modified180" | "modified365"
   | "sortOldest" | "sortNewest" | "reportCurrent" | "reportPrevious" | "reportAdded"
-  | "reportRemoved" | "reportChanged" | "reportSizeDelta" | "reportNoChanges" | "reportTruncated" | "reportExportCompare" | "includeSubfolders";
+  | "reportRemoved" | "reportChanged" | "reportSizeDelta" | "reportNoChanges" | "reportTruncated" | "reportExportCompare" | "includeSubfolders"| "reportDifferentScans";
 
 const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
   en: {
@@ -35,6 +35,7 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportTruncated: "Comparison is partial: a scan exceeded 100,000 items or the change list exceeded 10,000.",
     reportExportCompare: "Export comparison CSV",
     includeSubfolders: "Search subfolders too",
+    reportDifferentScans: "These scans are from different locations and cannot be compared.",
   },
   fa: {
     cleanupChooseMode: "روش پاک‌سازی را انتخاب کنید",
@@ -63,6 +64,7 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportTruncated: "مقایسه کامل نیست: یکی از اسکن‌ها بیش از ۱۰۰٬۰۰۰ مورد یا فهرست تغییرها بیش از ۱۰٬۰۰۰ مورد داشته است.",
     reportExportCompare: "خروجی CSV مقایسه",
     includeSubfolders: "جست‌وجو در زیرپوشه‌ها",
+    reportDifferentScans: "این اسکن‌ها مربوط به مسیرهای متفاوتی هستند و امکان مقایسه آن‌ها وجود ندارد.",
   },
   ar: {
     cleanupChooseMode: "اختر طريقة التنظيف",
@@ -91,6 +93,7 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportTruncated: "المقارنة غير مكتملة: تجاوز أحد الفحصين ١٠٠٬٠٠٠ عنصر أو تجاوزت قائمة التغييرات ١٠٬٠٠٠ عنصر.",
     reportExportCompare: "تصدير المقارنة بصيغة CSV",
     includeSubfolders: "البحث داخل المجلدات الفرعية",
+    reportDifferentScans: "عمليات الفحص هذه تخص مواقع مختلفة ولا يمكن مقارنتها.",
   },
 };
 

@@ -160,7 +160,7 @@ export async function showReports() {
   $("#report-compare").onclick = async () => {
     diff.replaceChildren();
     if (!updateCompareAvailability()) {
-      diff.append(h("p", {}, t("reportDifferentScans")));
+      diff.append(h("p", {}, tx("reportDifferentScans")));
       return;
     }
     try {
