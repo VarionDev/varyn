@@ -109,14 +109,19 @@ export function setScanner(scan: (path: string) => void) {
 
 // Goes up one folder. At the top of the scan there's nothing above us in
 // the tree, so with `orScan` we scan the enclosing folder instead.
-export function goUp(orScan = false) {
-  if (!current) return;
+export function goUp(orScan = false): boolean {
+  if (!current) return false;
   if (current.ancestors.length >= 2) {
-    showFolder(current.ancestors[current.ancestors.length - 2].id);
+    void showFolder(current.ancestors[current.ancestors.length - 2].id);
+    return true;
   } else if (orScan) {
     const above = outside(current.ancestors[0].name);
-    if (above.length > 0) scanFolder(above[above.length - 1].path);
+    if (above.length > 0) {
+      scanFolder(above[above.length - 1].path);
+      return true;
+    }
   }
+  return false;
 }
 
 // The folders above the one that was scanned, from the top of the disk
@@ -171,8 +176,10 @@ function renderCrumbs() {
   });
 
   const up = $("#up") as HTMLButtonElement;
-  up.disabled = ancestors.length < 2 && above.length === 0;
-  up.title = ancestors.length >= 2 ? "Up one folder (Backspace)" : "Scan the enclosing folder";
+  const hasParent = ancestors.length >= 2 || above.length > 0;
+  up.disabled = false;
+  up.replaceChildren(icon(hasParent ? "up" : "back", 16));
+  up.title = ancestors.length >= 2 ? "Up one folder (Backspace)" : above.length > 0 ? "Scan the enclosing folder" : t("newScan");
 }
 
 function colourOf(item: { category: api.Category; hasChildren: boolean }): string {

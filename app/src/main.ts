@@ -104,6 +104,10 @@ async function goHome() {
   await showPlaces(scan);
 }
 
+function navigateUp() {
+  if (!goUp(true)) void goHome();
+}
+
 setScanner(scan);
 fillIcons();
 initLanguage();
@@ -149,7 +153,7 @@ $("#cleanup-back").onclick = () => {
   if (cleanupReturn === "results") showTab("map");
 };
 $("#cancel").onclick = () => api.cancelScan();
-$("#up").onclick = () => goUp(true);
+$("#up").onclick = navigateUp;
 $("#rescan").onclick = () => lastPath && scan(lastPath);
 $("#new-scan").onclick = () => goHome();
 for (const button of document.querySelectorAll<HTMLButtonElement>(".tabs button")) {
@@ -202,7 +206,7 @@ onMenu((id) => {
       if (results) showTab(({ "view-disk": "map", "view-junk": "junk", "view-dupes": "dupes" } as const)[id]);
       break;
     case "go-up":
-      if (results) goUp(true);
+      if (results) navigateUp();
       break;
     case "go-top":
       if (results) goTop();
