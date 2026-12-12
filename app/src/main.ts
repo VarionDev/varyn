@@ -142,6 +142,7 @@ $("#open-reports").onclick = () => showReports();
 $("#open-cleanup").onclick = () => enterCleanup("start");
 $("#cleanup-from-results").onclick = () => enterCleanup("results");
 $("#open-apps").onclick = () => { showScreen("apps"); void showUninstaller(); };
+$("#set-check-updates").onclick = () => { void checkForUpdate(true); };
 document.addEventListener("varyn-apps-back", () => { showScreen("start"); void showPlaces(scan); });
 $("#cleanup-back").onclick = () => {
   showScreen(cleanupReturn);

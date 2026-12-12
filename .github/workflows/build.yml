@@ -43,6 +43,11 @@ jobs:
         working-directory: app
         run: npm ci
 
+      - name: Configure updater verification key
+        run: node .github/scripts/configure-updater.mjs
+        env:
+          VARYN_UPDATER_PUBLIC_KEY: ${{ vars.VARYN_UPDATER_PUBLIC_KEY }}
+
       - name: Build native installer
         working-directory: app
         run: npm run tauri build -- --bundles ${{ matrix.bundle }} --config ../.github/tauri-build.conf.json
