@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="16" viewBox="0 0 1200 16">
+<style>.spin{animation:spin 14s linear infinite}.rev{animation:spin 22s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-7px)}}
+.pulse{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.25}}
+.draw{stroke-dasharray:100;animation:draw 3.6s ease-in-out infinite}@keyframes draw{0%{stroke-dashoffset:100}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}.run{animation:run 4s ease-in-out infinite alternate}@keyframes run{to{transform:translateX(980px)}}</style>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3DFF6E"/><stop offset="1" stop-color="#0FA838"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05110A"/><stop offset="1" stop-color="#0C2415"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#14A53C" stop-opacity=".55"/><stop offset="1" stop-color="#14A53C" stop-opacity="0"/></radialGradient></defs>
+<rect y="7" width="1200" height="2" fill="#14A53C" opacity=".25"/><rect class="run" y="5" width="220" height="6" rx="3" fill="url(#g)"/></svg>
