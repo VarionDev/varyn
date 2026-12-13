@@ -19,7 +19,7 @@ jobs:
             bundle: nsis
             args: ''
           - os: macos-latest
-            bundle: dmg
+            bundle: app,dmg
             args: --target universal-apple-darwin
           - os: ubuntu-24.04
             bundle: deb
