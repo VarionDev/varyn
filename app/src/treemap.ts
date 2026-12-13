@@ -7,15 +7,15 @@ import { formatSize } from "./dom";
 import type { Word } from "./locale";
 
 export const COLOURS: Record<Category, string> = {
-  folder: "#748395",
-  video: "#c77986",
-  image: "#c8955e",
-  audio: "#9b83b5",
-  archive: "#a18c6d",
-  document: "#6c91b3",
-  code: "#5d9785",
-  app: "#c17f5e",
-  other: "#8194a3",
+  folder: "#78869a",
+  video: "#e47789",
+  image: "#eea34a",
+  audio: "#a98be8",
+  archive: "#c7a36e",
+  document: "#71afd9",
+  code: "#57b895",
+  app: "#e98258",
+  other: "#94a1b2",
 };
 
 export const NAMES: Record<Category, Word> = {
@@ -44,8 +44,8 @@ const LABEL_HEIGHT = 48;
 // Folders get a little lighter (or darker, in dark mode) at each level, so
 // you can see where one ends and the next begins.
 function folderColour(depth: number): string {
-  const lightness = isDarkTheme() ? 19 + Math.min(depth, 4) * 2 : 95 - Math.min(depth, 4) * 2;
-  return `hsl(216 14% ${lightness}%)`;
+  const lightness = isDarkTheme() ? 22 + Math.min(depth, 4) * 2 : 96 - Math.min(depth, 4) * 2;
+  return `hsl(216 12% ${lightness}%)`;
 }
 
 export class Treemap {
@@ -114,7 +114,10 @@ export class Treemap {
     if (width === 0 || height === 0) return; // Hidden, nothing to draw
     // A canvas has its own pixel size. On a high DPI screen we make it
     // bigger than it looks, so it isn't blurry.
-    const ratio = window.devicePixelRatio || 1;
+    // Two full-size canvases are kept for hover highlighting. A capped backing
+    // scale prevents those buffers from consuming hundreds of MB on 4K/HiDPI
+    // displays while remaining crisp at normal window sizes.
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
     for (const c of [this.canvas, this.base]) {
       c.width = Math.round(width * ratio);
       c.height = Math.round(height * ratio);

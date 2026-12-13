@@ -24,6 +24,8 @@ pub enum ScanError {
     NotAFolder(PathBuf),
     #[error("the scan was cancelled")]
     Cancelled,
+    #[error("could not start scan workers: {0}")]
+    WorkerPool(String),
 }
 
 /// Choices that change what gets scanned.
@@ -127,7 +129,8 @@ struct Context<'a> {
     seen_links: Mutex<HashSet<(u64, u64)>>,
 }
 
-/// Scans `root` and everything below it, using every core you have.
+/// Scans `root` and everything below it with a small worker pool so a disk
+/// scan does not monopolize the machine while the user is working.
 pub fn scan(root: &Path, options: &ScanOptions, progress: &Progress) -> Result<Tree, ScanError> {
     let meta = fs::metadata(root).map_err(|source| ScanError::Io {
         path: root.to_path_buf(),
@@ -143,7 +146,17 @@ pub fn scan(root: &Path, options: &ScanOptions, progress: &Progress) -> Result<T
         root_device: platform::device(&meta),
         seen_links: Mutex::new(HashSet::new()),
     };
-    let mut entry = scan_dir(&ctx, root, root.as_os_str().to_owned(), modified_at(&meta));
+    // File metadata calls are I/O bound, but creating a worker per logical CPU
+    // can still make Windows unresponsive on large or slow drives. Two workers
+    // keep scans concurrent while leaving capacity for the desktop and UI.
+    let workers = std::thread::available_parallelism()
+        .map(|count| count.get().min(2))
+        .unwrap_or(1);
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(workers)
+        .build()
+        .map_err(|error| ScanError::WorkerPool(error.to_string()))?;
+    let mut entry = pool.install(|| scan_dir(&ctx, root, root.as_os_str().to_owned(), modified_at(&meta)));
     entry.size += platform::disk_size(&meta);
 
     if progress.is_cancelled() {

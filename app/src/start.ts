@@ -7,6 +7,9 @@ import { $, formatSize, h } from "./dom";
 import { icon } from "./icons";
 import { localeCode, t } from "./locale";
 import { tx } from "./feature-locale";
+import { disable as disableAutostart, enable as enableAutostart, isEnabled as isAutostartEnabled } from "@tauri-apps/plugin-autostart";
+import { readScanSchedule, storeScanSchedule, todayScheduleKey } from "./scheduler";
+import { isTauri } from "@tauri-apps/api/core";
 
 // `scan` gets the path, and for a whole disk, how much we expect to find,
 // so the scanning screen can show a proper progress bar.
@@ -49,7 +52,6 @@ export async function showPlaces(scan: (path: string, expected?: number) => void
   $("#places").replaceChildren(...cards);
 
   $("#recent").replaceChildren(
-    ...(places.recent.length > 0 ? [h("span", {}, t("recent"))] : []),
     ...places.recent.map((path) =>
       h("button", { class: "chip", title: path, onclick: () => scan(path) }, icon("folder", 14), lastPart(path)),
     ),
@@ -72,6 +74,37 @@ export async function editSettings() {
   const minDupe = $("#set-min-dupe") as HTMLSelectElement;
   const exclude = [...settings.exclude];
   const theme = $("#set-theme") as HTMLSelectElement;
+  const autostart = $("#set-autostart") as HTMLInputElement;
+  const scheduleToggle = $("#set-schedule-enabled") as HTMLInputElement;
+  const scheduleTime = $("#set-schedule-time") as HTMLInputElement;
+  const scheduleFolder = $("#schedule-path");
+  let schedule = readScanSchedule();
+  const featureLabels: Record<string, string> = {
+    startupTitle: tx("startupTitle"), startupLaunch: tx("startupLaunch"), startupLaunchHint: tx("startupLaunchHint"),
+    scheduleTitle: tx("scheduleTitle"), scheduleEnabled: tx("scheduleEnabled"), scheduleTime: tx("scheduleTime"),
+    scheduleChooseFolder: tx("scheduleChooseFolder"), scheduleHint: tx("scheduleHint"),
+  };
+  for (const [id, key] of Object.entries({ "startup-section-title": "startupTitle", "startup-label": "startupLaunch", "startup-hint": "startupLaunchHint", "schedule-section-title": "scheduleTitle", "schedule-label": "scheduleEnabled", "schedule-time-label": "scheduleTime", "schedule-hint": "scheduleHint" })) {
+    $(`#${id}`).textContent = featureLabels[key];
+  }
+  $("#set-schedule-folder").textContent = featureLabels.scheduleChooseFolder;
+  scheduleToggle.checked = schedule.enabled;
+  scheduleTime.value = schedule.time;
+  scheduleFolder.textContent = schedule.path;
+  const updateScheduleControls = () => {
+    const enabled = scheduleToggle.checked;
+    scheduleTime.disabled = !enabled;
+    ( $("#set-schedule-folder") as HTMLButtonElement).disabled = !enabled;
+    $("#schedule-controls").setAttribute("aria-disabled", String(!enabled));
+  };
+  updateScheduleControls();
+  scheduleToggle.onchange = updateScheduleControls;
+  $("#set-schedule-folder").onclick = async () => {
+    const path = await chooseFolder();
+    if (path) { schedule.path = path; scheduleFolder.textContent = path; }
+  };
+  try { autostart.checked = isTauri() && await isAutostartEnabled(); }
+  catch { autostart.checked = false; }
   theme.value = localStorage.getItem("varyn-theme") || "system";
   theme.onchange = () => setTheme(theme.value);
 
@@ -103,6 +136,13 @@ export async function editSettings() {
     }
   };
 
+  $("#set-save").onclick = (event) => {
+    if (scheduleToggle.checked && !schedule.path) {
+      event.preventDefault();
+      window.alert(tx("scheduleChooseFirst"));
+    }
+  };
+
   dialog.onclose = async () => {
     if (dialog.returnValue !== "save") return;
     await api.saveSettings({
@@ -111,6 +151,24 @@ export async function editSettings() {
       minDuplicateSize: Number(minDupe.value),
       exclude,
     });
+    if (isTauri()) {
+      try {
+        if (autostart.checked) await enableAutostart();
+        else await disableAutostart();
+      } catch (error) {
+        console.error("Could not update startup setting", error);
+      }
+    }
+    const now = new Date();
+    const [hour, minute] = scheduleTime.value.split(":").map(Number);
+    const isDueToday = now.getHours() * 60 + now.getMinutes() >= hour * 60 + minute;
+    schedule = {
+      enabled: scheduleToggle.checked,
+      path: schedule.path,
+      time: scheduleTime.value || "09:00",
+      lastRunDate: scheduleToggle.checked && !schedule.enabled && isDueToday ? todayScheduleKey() : schedule.lastRunDate,
+    };
+    storeScanSchedule(schedule);
   };
   dialog.showModal();
 }

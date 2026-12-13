@@ -20,27 +20,49 @@
     </div>
     <div id="update" class="banner" hidden></div>
 
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Varyn navigation">
+        <div class="sidebar-brand"><img src="/logo.png" alt="" width="34" height="34" /><span>Varyn</span></div>
+        <p class="sidebar-caption" data-nav-caption="workspace"></p>
+        <nav class="side-nav">
+          <button id="nav-overview" class="side-link" type="button" data-nav="start"><span class="side-icon" data-side-icon="home"></span><span data-nav-label="overview"></span></button>
+          <button id="nav-scan" class="side-link" type="button" data-nav="results"><span class="side-icon" data-side-icon="disk"></span><span data-nav-label="scan"></span></button>
+          <button id="nav-cleanup" class="side-link" type="button" data-nav="cleanup"><span class="side-icon" data-side-icon="trash"></span><span data-nav-label="cleanup"></span></button>
+          <button id="nav-apps" class="side-link" type="button" data-nav="apps"><span class="side-icon" data-side-icon="apps"></span><span data-nav-label="apps"></span></button>
+        </nav>
+        <p class="sidebar-caption" data-nav-caption="manage"></p>
+        <nav class="side-nav">
+          <button id="nav-reports" class="side-link" type="button"><span class="side-icon" data-side-icon="map"></span><span data-nav-label="reports"></span></button>
+          <button id="nav-settings" class="side-link" type="button"><span class="side-icon" data-side-icon="settings"></span><span data-nav-label="settings"></span></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-account"><span class="sidebar-status-dot"></span><span data-nav-label="ready"></span><span class="sidebar-version" id="side-version"></span></div>
+      </aside>
+      <div id="workspace" class="workspace">
+
     <section id="start" class="screen">
       <div class="start">
         <header class="hero">
-          <img src="/logo.png" alt="" width="64" height="64" />
-          <h1>Varyn</h1>
-          <p data-i18n="tagline">See what's filling your disk.</p>
+          <div class="hero-copy"><p class="eyebrow" data-nav-label="overview"></p><div class="hero-title"><img src="/logo.png" alt="" width="52" height="52" /><h1>Varyn</h1></div><p data-i18n="tagline">See what's filling your disk.</p></div>
         </header>
-        <h2 class="section-title"><span data-i18n="scan">Scan</span></h2>
-        <div id="places" class="places"></div>
-        <div class="start-actions">
-          <button id="choose" class="primary" data-icon="folder"><span data-i18n="choose">Choose a folder&#x2026;</span></button>
-          <button id="open-settings" class="ghost" data-icon="settings"><span data-i18n="settings">Settings</span></button>
-          <button id="open-reports" class="ghost" data-i18n="reports">Scan reports</button>
-          <button id="open-cleanup" class="primary" data-icon="trash"><span data-i18n="cleanup">Cleanup</span></button>
-          <button id="open-apps" class="ghost" data-icon="apps"><span id="open-apps-label">Apps</span></button>
+        <div class="home-dashboard">
+          <div class="home-content">
+            <section class="drives-section">
+              <header class="section-heading"><div><h2 data-i18n="scan">Scan</h2><p data-nav-label="scanHint"></p></div><button id="choose" class="primary" data-icon="folder"><span data-i18n="choose">Choose a folder&#x2026;</span></button></header>
+              <div id="places" class="places"></div>
+            </section>
+            <section class="recent-section"><header class="section-heading compact"><div><h2 data-nav-label="recent"></h2><p data-nav-label="recentHint"></p></div></header><div id="recent" class="recent"></div></section>
+          </div>
+          <aside class="home-tools">
+            <section class="tool-card cleanup-promo"><span class="tool-card-icon" data-side-icon="trash"></span><div><h2 data-i18n="cleanup">Cleanup</h2><p data-nav-label="cleanupHint"></p></div><button id="open-cleanup" class="tool-action" type="button" data-icon="chevron" data-i18n-aria="cleanup"></button></section>
+            <section class="tool-card apps-promo"><span class="tool-card-icon" data-side-icon="apps"></span><div><h2><span id="open-apps-label">Apps</span></h2><p data-nav-label="appsHint"></p></div><button id="open-apps" class="tool-action" type="button" data-icon="chevron" aria-label="Open applications"></button></section>
+            <section class="tool-shortcuts"><h2 data-nav-label="tools"></h2><button id="open-reports" class="shortcut-link" type="button"><span class="side-icon" data-side-icon="map"></span><span data-i18n="reports">Scan reports</span><span class="shortcut-arrow" data-side-icon="chevron"></span></button><button id="open-settings" class="shortcut-link" type="button"><span class="side-icon" data-side-icon="settings"></span><span data-i18n="settings">Settings</span><span class="shortcut-arrow" data-side-icon="chevron"></span></button></section>
+          </aside>
         </div>
-        <div id="recent" class="recent"></div>
         <footer class="credit">
           <span data-i18n="authorCredit">By Varion</span>
           <nav class="credit-links" aria-label="Social links">
-            <a class="credit-icon" href="https://github.com/VarionDev" target="_blank" rel="noopener noreferrer" data-i18n-title="githubLink" data-i18n-aria="githubLink" aria-label="GitHub" title="GitHub">
+            <a id="repo" class="credit-icon" href="https://github.com/VarionDev" target="_blank" rel="noopener noreferrer" data-i18n-title="githubLink" data-i18n-aria="githubLink" aria-label="GitHub" title="GitHub">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.63 1.23 3.27.94.1-.73.39-1.23.72-1.52-2.49-.28-5.1-1.25-5.1-5.55 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.11 2.98.72.79 1.15 1.79 1.15 3.02 0 4.31-2.61 5.26-5.11 5.54.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
             </a>
             <a class="credit-icon" href="https://t.me/Varion_A" target="_blank" rel="noopener noreferrer" data-i18n-title="telegramLink" data-i18n-aria="telegramLink" aria-label="Telegram" title="Telegram">
@@ -68,8 +90,8 @@
         <img src="/logo.png" alt="Varyn" width="22" height="22" class="brand" />
         <button id="up" class="icon-only" title="Up one folder (Backspace)" data-icon="up"></button>
         <nav id="crumbs" class="crumbs"></nav>
+        <button id="cleanup-from-results" class="ghost" data-icon="trash" data-i18n="cleanup">Cleanup</button>
         <div class="tabs" role="tablist">
-          <button id="cleanup-from-results" data-i18n="cleanup">Cleanup</button>
           <button data-tab="map" class="active" data-icon="map"><span data-i18n="disk">Disk</span></button>
           <button data-tab="junk" data-icon="sparkle"><span data-i18n="junk">Developer junk</span> <span id="junk-badge" class="count" hidden></span></button>
           <button data-tab="dupes" data-icon="copies"><span data-i18n="duplicates">Duplicates</span></button>
@@ -132,11 +154,34 @@
       </main>
     </section>
 
+      </div>
+    </div>
+
     <div id="tooltip" class="tooltip" hidden></div>
 
     <dialog id="settings">
       <form method="dialog" class="settings">
         <h2 data-i18n="settings">Settings</h2>
+        <section class="settings-group">
+          <h3 id="startup-section-title"></h3>
+          <label class="check">
+            <input type="checkbox" id="set-autostart" />
+            <span id="startup-label"></span>
+            <small id="startup-hint"></small>
+          </label>
+        </section>
+        <section class="settings-group">
+          <h3 id="schedule-section-title"></h3>
+          <label class="check">
+            <input type="checkbox" id="set-schedule-enabled" />
+            <span id="schedule-label"></span>
+          </label>
+          <div id="schedule-controls" class="schedule-controls">
+            <label><span id="schedule-time-label"></span><input id="set-schedule-time" type="time" value="09:00" /></label>
+            <div class="schedule-path-row"><button type="button" id="set-schedule-folder" class="ghost"></button><span id="schedule-path"></span></div>
+          </div>
+          <small id="schedule-hint" class="settings-hint"></small>
+        </section>
         <label class="check">
           <input type="checkbox" id="set-one-fs" />
           <span data-i18n="stay">Stay on one drive</span>
@@ -167,6 +212,8 @@
         </footer>
       </form>
     </dialog>
+
+    <div id="schedule-toast" class="schedule-toast" role="status" hidden></div>
 
     <dialog id="reports-dialog"><form method="dialog" class="settings reports"><h2 data-i18n="reportHistory">Recent scans</h2><div id="report-list"></div><div class="report-compare-selectors"><label><span id="report-current-label"></span><select id="report-current"></select></label><label><span id="report-previous-label"></span><select id="report-previous"></select></label></div><div id="report-diff"></div><footer><button type="button" id="report-compare" class="ghost" data-i18n="compareScans">Compare scans</button><button type="button" id="report-export-diff" class="ghost"></button><button type="button" id="report-export" class="ghost" data-i18n="exportCsv">Export CSV</button><button value="close" class="primary" data-i18n="cancel">Close</button></footer></form></dialog>
 

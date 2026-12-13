@@ -13,6 +13,7 @@
     "dialog:default",
     "opener:default",
     "updater:default",
+    "autostart:default",
     "process:allow-restart"
   ]
 }

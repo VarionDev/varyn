@@ -3,7 +3,7 @@ members = ["core", "app/src-tauri"]
 resolver = "2"
 
 [workspace.package]
-version = "1.4.3"
+version = "1.5.0"
 edition = "2024"
 license = "Apache-2.0"
 authors = ["Varion"]
