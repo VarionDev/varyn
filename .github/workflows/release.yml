@@ -81,14 +81,21 @@ jobs:
             exit 0
           fi
           certificate="$RUNNER_TEMP/varyn-signing.p12"
+          keychain="$RUNNER_TEMP/varyn-validation.keychain-db"
           if ! python3 -c 'import base64, os, sys; value="".join(os.environ["APPLE_CERTIFICATE"].split()); open(sys.argv[1], "wb").write(base64.b64decode(value, validate=True))' "$certificate"; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "::warning::APPLE_CERTIFICATE is not valid base64; skipping macOS signing."
-          elif openssl pkcs12 -in "$certificate" -passin env:APPLE_CERTIFICATE_PASSWORD -noout >/dev/null 2>&1 || openssl pkcs12 -legacy -in "$certificate" -passin env:APPLE_CERTIFICATE_PASSWORD -noout >/dev/null 2>&1; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::APPLE_CERTIFICATE is not a valid P12 or its password is incorrect; skipping macOS signing."
+            keychain_password="$(openssl rand -hex 24)"
+            if security create-keychain -p "$keychain_password" "$keychain" >/dev/null 2>&1 \
+              && security unlock-keychain -p "$keychain_password" "$keychain" >/dev/null 2>&1 \
+              && security import "$certificate" -f pkcs12 -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign >/dev/null 2>&1; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::APPLE_CERTIFICATE could not be imported by macOS; skipping macOS signing."
+            fi
+            security delete-keychain "$keychain" >/dev/null 2>&1 || true
           fi
           rm -f "$certificate"
       - name: Build and attach signed installer
