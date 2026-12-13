@@ -91,6 +91,15 @@ jobs:
               && security unlock-keychain -p "$keychain_password" "$keychain" >/dev/null 2>&1 \
               && security import "$certificate" -f pkcs12 -k "$keychain" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign >/dev/null 2>&1; then
               echo "enabled=true" >> "$GITHUB_OUTPUT"
+              delimiter="VARYN_APPLE_CERT_$(openssl rand -hex 16)"
+              {
+                printf 'APPLE_CERTIFICATE<<%s\n%s\n%s\n' "$delimiter" "$APPLE_CERTIFICATE" "$delimiter"
+                echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+                echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+                echo "APPLE_ID=$APPLE_ID"
+                echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+                echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+              } >> "$GITHUB_ENV"
             else
               echo "enabled=false" >> "$GITHUB_OUTPUT"
               echo "::warning::APPLE_CERTIFICATE could not be imported by macOS; skipping macOS signing."
@@ -104,12 +113,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_CERTIFICATE: ${{ steps.apple-signing.outputs.enabled == 'true' && secrets.APPLE_CERTIFICATE || '' }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ steps.apple-signing.outputs.enabled == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
-          APPLE_SIGNING_IDENTITY: ${{ steps.apple-signing.outputs.enabled == 'true' && secrets.APPLE_SIGNING_IDENTITY || '' }}
-          APPLE_ID: ${{ steps.apple-signing.outputs.enabled == 'true' && secrets.APPLE_ID || '' }}
-          APPLE_PASSWORD: ${{ steps.apple-signing.outputs.enabled == 'true' && secrets.APPLE_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ steps.apple-signing.outputs.enabled == 'true' && secrets.APPLE_TEAM_ID || '' }}
         with:
           projectPath: app
           tagName: ${{ github.ref_name }}
