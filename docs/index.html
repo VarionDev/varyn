@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d1210" />
+    <meta name="description" content="Varyn فضای دیسک را روشن می‌کند؛ تحلیل حجم فایل‌ها، پیدا کردن فایل‌های بزرگ و پاک‌سازی امن برای Windows، macOS و Linux." />
+    <title>Varyn — فضای دیسک، روشن و قابل‌فهم</title>
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="stylesheet" href="./site.css" />
+    <script src="./site.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Varyn home"><img src="./logo.png" alt="" /><span>varyn</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#features" data-copy="navFeatures">امکانات</a>
+        <a href="#privacy" data-copy="navPrivacy">امن و شفاف</a>
+        <a href="#download" data-copy="navDownload">دریافت</a>
+      </nav>
+      <div class="header-actions">
+        <label class="language-control"><span aria-hidden="true">文</span><select id="language" aria-label="Language"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option></select></label>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light theme" title="Toggle theme"><span class="theme-glyph" aria-hidden="true">◐</span></button>
+        <a class="header-cta" href="https://github.com/VarionDev/varyn/releases/latest" data-copy="getApp">دریافت برنامه <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero section-wrap">
+        <div class="hero-copy">
+          <div class="release-pill"><span class="pulse-dot"></span><span data-copy="release">نسخه ۱.۵.۰ منتشر شد</span><span class="pill-arrow" aria-hidden="true">↗</span></div>
+          <p class="kicker" data-copy="kicker">نقشه‌ی تازه‌ای از فضای دیسک</p>
+          <h1 data-copy="heroTitle">ببین چه چیزی<br /><em>فضایت را گرفته.</em></h1>
+          <p class="hero-lede" data-copy="heroLede">Varyn فایل‌ها و پوشه‌ها را به یک تصویر واضح تبدیل می‌کند؛ بعد کمک می‌کند با خیال راحت برای پاک‌سازی تصمیم بگیری.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://github.com/VarionDev/varyn/releases/latest"><span data-copy="downloadNow">دریافت رایگان</span><span class="button-arrow" aria-hidden="true">↗</span></a>
+            <a class="button button-quiet" href="#features"><span class="play-icon" aria-hidden="true">↓</span><span data-copy="explore">دیدن امکانات</span></a>
+          </div>
+          <div class="platform-note"><span class="platform-icons" aria-hidden="true"><b>⊞</b><b>⌘</b><b>◈</b></span><span data-copy="platforms">برای Windows، macOS و Linux</span><span class="platform-sep">·</span><span data-copy="languages">فارسی، English، العربية</span></div>
+        </div>
+
+        <div class="product-stage" aria-label="Varyn disk analysis preview">
+          <div class="stage-glow"></div>
+          <div class="float-tag tag-top"><span class="tag-icon">✳</span><span data-copy="tagScan">اسکن هوشمند</span><b>01</b></div>
+          <div class="product-window">
+            <div class="window-top"><div class="window-brand-mini"><img src="./logo.png" alt="" /><b>Varyn</b><span class="admin-chip">PRO</span></div><div class="window-controls"><i></i><i></i><i></i></div></div>
+            <div class="window-body">
+              <aside class="preview-sidebar"><div class="preview-avatar">V</div><span class="preview-nav active"><i>⌂</i><b data-copy="previewHome">خانه</b></span><span class="preview-nav"><i>◫</i><b data-copy="previewScan">اسکن دیسک</b></span><span class="preview-nav"><i>✳</i><b data-copy="previewCleanup">پاک‌سازی</b></span><div class="preview-side-bottom"><span class="status-dot"></span><span data-copy="previewReady">آماده</span></div></aside>
+              <div class="preview-main"><div class="preview-heading"><div><small data-copy="previewDisk">تحلیل فضای دیسک</small><h2 data-copy="previewTitle">نگاه کلی</h2></div><span class="scan-badge"><i></i><span data-copy="previewComplete">اسکن کامل</span></span></div>
+                <div class="metric-row"><div class="metric-card"><span data-copy="previewUsed">فضای استفاده‌شده</span><strong>286.4 <small>GB</small></strong><div class="metric-track"><i></i></div></div><div class="metric-card metric-secondary"><span data-copy="previewFiles">فایل‌های بررسی‌شده</span><strong>42,819</strong><div class="metric-caption"><b>↑ 8.2%</b><span data-copy="previewSince">از اسکن قبل</span></div></div></div>
+                <div class="map-card"><div class="map-head"><span data-copy="previewMap">نقشه‌ی فایل‌ها</span><span class="map-path">C: / Users / Varion</span></div><div class="treemap" aria-hidden="true"><div class="tile tile-a"><b>Projects</b><small>84 GB</small></div><div class="tile tile-b"><b>Videos</b><small>62 GB</small></div><div class="tile tile-c"><b>AppData</b><small>38 GB</small></div><div class="tile tile-d"><b>Downloads</b><small>24 GB</small></div><div class="tile tile-e"><b>Photos</b></div><div class="tile tile-f"><b>Games</b></div><div class="tile tile-g"></div><div class="tile tile-h"></div><div class="tile tile-i"></div><div class="tile tile-j"></div><div class="tile tile-k"></div><div class="tile tile-l"></div><div class="tile tile-m"></div><div class="tile tile-n"></div></div><div class="map-legend"><span><i></i><span data-copy="legendApps">برنامه‌ها</span></span><span><i></i><span data-copy="legendMedia">رسانه</span></span><span><i></i><span data-copy="legendOther">سایر</span></span><span class="map-total">286.4 GB</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="float-tag tag-bottom"><span class="tag-check">✓</span><span><b data-copy="tagSafe">پاک‌سازی با بررسی شما</b><small data-copy="tagNoAuto">هیچ چیز خودکار حذف نمی‌شود</small></span></div>
+        </div>
+      </section>
+
+      <section class="trust-strip section-wrap" aria-label="Product values"><span data-copy="trustTitle">ساخته‌شده برای اینکه کنترل دست خودت باشد</span><div class="trust-items"><span><i>◎</i><b data-copy="trustLocal">اسکن روی دستگاه خودت</b></span><span><i>◇</i><b data-copy="trustReview">بازبینی قبل از حذف</b></span><span><i>◉</i><b data-copy="trustOpen">متن‌باز در GitHub</b></span></div></section>
+
+      <section id="features" class="features-section section-wrap">
+        <div class="section-heading"><div><p class="kicker" data-copy="featuresKicker">ابزارهای روشن و کاربردی</p><h2 data-copy="featuresTitle">همه‌چیز برای مدیریت<br /><em>فضای ذخیره‌سازی.</em></h2></div><p data-copy="featuresLede">از پیدا کردن فایل‌های حجیم تا پاک‌سازی ردپاهای موقت، بدون شلوغی و حدس‌زدن.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card feature-large"><div class="feature-visual visual-map"><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div><div class="visual-block b1"></div><div class="visual-block b2"></div><div class="visual-block b3"></div><div class="visual-block b4"></div><div class="visual-block b5"></div><span class="visual-label">FILE MAP <b>• LIVE</b></span></div><div class="feature-meta"><span class="feature-number">01 / INSIGHT</span><span class="feature-icon">◫</span></div><h3 data-copy="featureMapTitle">نقشه‌ی تعاملی دیسک</h3><p data-copy="featureMapText">حجم فایل‌ها و پوشه‌ها را یک‌جا ببین. روی هر بخش کلیک کن و سریع به منبع مصرف فضا برس.</p></article>
+          <article class="feature-card"><div class="feature-visual visual-clean"><span class="clean-ring ring-outer"></span><span class="clean-ring ring-inner"></span><span class="clean-spark">✳</span><span class="clean-label">SAFE TO REVIEW</span><div class="clean-value">+ 12.8 <small>GB</small></div></div><div class="feature-meta"><span class="feature-number">02 / CLEAN</span><span class="feature-icon">✳</span></div><h3 data-copy="featureCleanTitle">پاک‌سازی با انتخاب تو</h3><p data-copy="featureCleanText">کش و فایل‌های موقت را پیدا کن؛ روش حذف را انتخاب کن و پیش از پاک‌سازی موارد را مرور کن.</p></article>
+          <article class="feature-card"><div class="feature-visual visual-apps"><div class="app-icon app-one">A</div><div class="app-icon app-two">◉</div><div class="app-icon app-three">⌘</div><div class="app-icon app-four">V</div><div class="apps-line"></div><div class="apps-line short"></div><div class="apps-line"></div><span class="apps-pill" data-copy="appLeftovers">بررسی باقی‌مانده‌ها</span></div><div class="feature-meta"><span class="feature-number">03 / APPS</span><span class="feature-icon">▦</span></div><h3 data-copy="featureAppsTitle">مدیریت برنامه‌ها</h3><p data-copy="featureAppsText">فهرست برنامه‌های نصب‌شده را ببین و پس از حذف، فایل‌های باقی‌مانده‌ی احتمالی را بررسی کن.</p></article>
+          <article class="feature-card"><div class="feature-visual visual-schedule"><div class="calendar-card"><div class="calendar-top"><span data-copy="calendarWeek">این هفته</span><b>›</b></div><div class="calendar-days"><i>ش</i><i>ی</i><i>د</i><i>س</i><i>چ</i><i>پ</i><i>ج</i></div><div class="calendar-dates"><i>۱۲</i><i>۱۳</i><i class="date-active">۱۴</i><i>۱۵</i><i>۱۶</i><i>۱۷</i><i>۱۸</i></div></div><span class="schedule-clock">09:00 <i>◷</i></span></div><div class="feature-meta"><span class="feature-number">04 / ROUTINE</span><span class="feature-icon">◷</span></div><h3 data-copy="featureScheduleTitle">زمان‌بندی و شروع خودکار</h3><p data-copy="featureScheduleText">اسکن روزانه را برای مسیر دلخواه تنظیم کن و در صورت نیاز Varyn را همراه سیستم اجرا کن.</p></article>
+          <article class="feature-card feature-language"><div class="language-globe">文</div><div class="language-orbit"></div><div class="language-tags"><span>فارسی</span><span>English</span><span>العربية</span></div><div class="feature-meta"><span class="feature-number">05 / YOUR LANGUAGE</span><span class="feature-icon">文</span></div><h3 data-copy="featureLanguageTitle">با زبان خودت</h3><p data-copy="featureLanguageText">رابط کاربری را میان فارسی، انگلیسی و عربی عوض کن؛ چیدمان راست‌چین هم همراه زبان هماهنگ می‌شود.</p></article>
+        </div>
+      </section>
+
+      <section id="privacy" class="privacy-section section-wrap"><div class="privacy-mark"><div class="privacy-shield">✓</div><div class="privacy-ring"></div></div><div class="privacy-copy"><p class="kicker" data-copy="privacyKicker">شفاف، از ابتدا</p><h2 data-copy="privacyTitle">فرمان پاک‌سازی<br /><em>همیشه دست توست.</em></h2><p data-copy="privacyText">Varyn برای تحلیل، فایل‌ها را به سرویس ابری نمی‌فرستد. نامزدهای پاک‌سازی را می‌بینی، روش حذف را انتخاب می‌کنی و بعد تصمیم می‌گیری.</p><a class="text-link" href="https://github.com/VarionDev/varyn" target="_blank" rel="noreferrer"><span data-copy="viewSource">دیدن کد منبع</span><span aria-hidden="true">↗</span></a></div><div class="privacy-points"><div><b>01</b><span data-copy="privacyPointOne">تحلیل محلی روی دستگاه</span><i>✓</i></div><div><b>02</b><span data-copy="privacyPointTwo">پیش‌نمایش پیش از پاک‌سازی</span><i>✓</i></div><div><b>03</b><span data-copy="privacyPointThree">انتخاب سطل بازیافت یا حذف دائمی</span><i>✓</i></div></div></section>
+
+      <section id="download" class="download-section section-wrap"><div class="download-panel"><div class="download-copy"><p class="kicker" data-copy="downloadKicker">نسخه‌ی ۱.۵.۰</p><h2 data-copy="downloadTitle">فضای بیشتر.<br /><em>تصمیم بهتر.</em></h2><p data-copy="downloadText">رایگان دریافت کن و ببین چه چیزی واقعاً فضای دیسک را اشغال کرده است.</p><a class="button button-primary" href="https://github.com/VarionDev/varyn/releases/latest"><span data-copy="allDownloads">دیدن همه‌ی نسخه‌ها</span><span class="button-arrow" aria-hidden="true">↗</span></a></div><div class="download-platforms"><a class="download-card" href="https://github.com/VarionDev/varyn/releases/latest"><span class="os-icon">⊞</span><span class="os-copy"><b>Windows</b><small data-copy="windowsDownload">نصب‌کننده‌ی ۶۴ بیتی</small></span><span class="os-arrow">↗</span></a><a class="download-card" href="https://github.com/VarionDev/varyn/releases/latest"><span class="os-icon">⌘</span><span class="os-copy"><b>macOS</b><small data-copy="macDownload">نسخه‌ی Universal برای مک</small></span><span class="os-arrow">↗</span></a><a class="download-card" href="https://github.com/VarionDev/varyn/releases/latest"><span class="os-icon">◈</span><span class="os-copy"><b>Linux</b><small data-copy="linuxDownload">بسته‌ی Debian · amd64</small></span><span class="os-arrow">↗</span></a></div><span class="download-stamp">VARYN <b>1.5.0</b></span></div></section>
+    </main>
+
+    <footer class="site-footer section-wrap"><a class="brand footer-brand" href="#top"><img src="./logo.png" alt="" /><span>varyn</span></a><p data-copy="footerTagline">دیسک را واضح‌تر ببین.</p><div class="footer-links"><a href="https://github.com/VarionDev/varyn" target="_blank" rel="noreferrer">GitHub <span>↗</span></a><a href="https://t.me/Varion_A" target="_blank" rel="noreferrer">Telegram <span>↗</span></a></div><small>© <span id="year"></span> Varion · <span data-copy="footerLicense">متن‌باز و رایگان</span></small></footer>
+  </body>
+</html>
