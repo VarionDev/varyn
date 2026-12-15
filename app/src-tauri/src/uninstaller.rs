@@ -63,7 +63,7 @@ pub fn discover() -> Result<Vec<ManagedApp>, String> {
     #[cfg(target_os = "linux")]
     let mut apps = discover_linux()?;
 
-    apps.sort_by(|a, b| a.view.name.to_lowercase().cmp(&b.view.name.to_lowercase()));
+    apps.sort_by_key(|a| a.view.name.to_lowercase());
     Ok(apps)
 }
 
@@ -103,10 +103,9 @@ fn discover_windows() -> Result<Vec<ManagedApp>, String> {
             let publisher = key.get_value::<String, _>("Publisher").ok().filter(|v| !v.is_empty());
             let icon_data = key.get_value::<String, _>("DisplayIcon").ok().and_then(read_registered_icon);
             let mut terms = name_terms(&name);
-            if let Some(location) = key.get_value::<String, _>("InstallLocation").ok() {
-                if let Some(last) = Path::new(&location).file_name().and_then(|s| s.to_str()) {
-                    terms.extend(name_terms(last));
-                }
+            if let Ok(location) = key.get_value::<String, _>("InstallLocation")
+                && let Some(last) = Path::new(&location).file_name().and_then(|s| s.to_str()) {
+                terms.extend(name_terms(last));
             }
             apps.push(ManagedApp {
                 view: InstalledApp { id, name, version, publisher, size, source: "Windows registry".into(), can_uninstall: uninstall.is_some(), icon_data },
@@ -299,7 +298,7 @@ pub fn find_leftovers(app: &ManagedApp) -> Vec<Leftover> {
         collect_matches(&root, 0, &terms, &mut found, &mut seen, &mut budget);
         if found.len() >= 500 || budget >= 100_000 { break; }
     }
-    found.sort_by(|a, b| b.bytes.cmp(&a.bytes));
+    found.sort_by_key(|a| std::cmp::Reverse(a.bytes));
     found
 }
 
@@ -565,8 +564,8 @@ fn tree_size(path: &Path) -> (u64, u64) {
             let Ok(kind) = item.file_type() else { continue; };
             if kind.is_symlink() { continue; }
             if kind.is_dir() { stack.push(item.path()); }
-            else if kind.is_file() {
-                if let Ok(meta) = item.metadata() { bytes = bytes.saturating_add(meta.len()); files = files.saturating_add(1); }
+            else if kind.is_file() && let Ok(meta) = item.metadata() {
+                bytes = bytes.saturating_add(meta.len()); files = files.saturating_add(1);
             }
         }
     }
