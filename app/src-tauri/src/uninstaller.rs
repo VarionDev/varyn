@@ -47,6 +47,8 @@ pub enum UninstallAction {
     Bundle { path: PathBuf },
     #[cfg(target_os = "macos")]
     BrewCask { cask: String },
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    BrewFormula { formula: String },
     #[cfg(target_os = "linux")]
     Flatpak { app_id: String, user_install: bool },
     #[cfg(target_os = "linux")]
@@ -169,6 +171,16 @@ fn discover_macos() -> Result<Vec<ManagedApp>, String> {
             apps.push(ManagedApp { view: InstalledApp { id, name: name.clone(), version, publisher: None, size: 0, source: "Homebrew Cask".into(), can_uninstall: true, icon_data: None }, action: UninstallAction::BrewCask { cask: cask.into() }, match_terms: name_terms(&name).into_iter().chain(std::iter::once(cask.into())).collect() });
         }
     }
+    if let Ok(out) = Command::new("brew").args(["leaves", "--installed-on-request"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() {
+            let formula = line.trim();
+            if formula.is_empty() { continue; }
+            let id = format!("homebrew-formula:{formula}");
+            if !seen.insert(id.clone()) { continue; }
+            let name = formula.replace('-', " ");
+            apps.push(ManagedApp { view: InstalledApp { id, name: name.clone(), version: None, publisher: None, size: 0, source: "Homebrew Formula".into(), can_uninstall: true, icon_data: None }, action: UninstallAction::BrewFormula { formula: formula.into() }, match_terms: name_terms(&name).into_iter().chain(std::iter::once(formula.into())).collect() });
+        }
+    }
     Ok(apps)
 }
 
@@ -193,6 +205,16 @@ fn discover_linux() -> Result<Vec<ManagedApp>, String> {
       }
     }
     discover_linux_packages(&mut apps, &mut seen);
+    if let Ok(out) = Command::new("brew").args(["leaves", "--installed-on-request"]).output() {
+        for line in String::from_utf8_lossy(&out.stdout).lines() {
+            let formula = line.trim();
+            if formula.is_empty() { continue; }
+            let id = format!("homebrew-formula:{formula}");
+            if !seen.insert(id.clone()) { continue; }
+            let name = formula.replace('-', " ");
+            apps.push(ManagedApp { view: InstalledApp { id, name: name.clone(), version: None, publisher: None, size: 0, source: "Homebrew Formula".into(), can_uninstall: true, icon_data: None }, action: UninstallAction::BrewFormula { formula: formula.into() }, match_terms: name_terms(&name).into_iter().chain(std::iter::once(formula.into())).collect() });
+        }
+    }
     Ok(apps)
 }
 
@@ -236,6 +258,11 @@ pub fn uninstall(app: &ManagedApp) -> Result<(), String> {
         #[cfg(target_os = "macos")]
         UninstallAction::BrewCask { cask } => {
             let status = Command::new("brew").args(["uninstall", "--cask", cask]).status().map_err(|e| e.to_string())?;
+            if status.success() { Ok(()) } else { Err(format!("Homebrew returned {status}")) }
+        }
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        UninstallAction::BrewFormula { formula } => {
+            let status = Command::new("brew").args(["uninstall", "--formula", formula]).status().map_err(|e| e.to_string())?;
             if status.success() { Ok(()) } else { Err(format!("Homebrew returned {status}")) }
         }
         #[cfg(target_os = "linux")]

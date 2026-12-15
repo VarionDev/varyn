@@ -20,7 +20,7 @@ pub struct CleanupGroup {
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CleanupResult { pub bytes: u64, pub files: u64, pub failed: u64 }
+pub struct CleanupResult { pub bytes: u64, pub files: u64, pub failed: u64, pub locked: u64, pub locked_examples: Vec<String> }
 
 #[derive(Clone, Default)]
 pub struct Snapshot { pub groups: Vec<CleanupGroup> }
@@ -52,16 +52,16 @@ fn plans() -> Vec<Plan> {
 
     let mut app_cache = Vec::new();
     if let Some(base) = &local {
-        for rel in ["Discord/Cache", "Discord/Code Cache", "Discord/GPUCache", "Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in ["Discord/Cache", "Discord/Code Cache", "Discord/GPUCache", "Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache", "Microsoft/Teams/Cache", "Microsoft/Teams/Code Cache", "Microsoft/Teams/GPUCache", "Spotify/Browser/Cache", "Zoom/data/Cache"] { add_existing(&mut app_cache, base.join(rel)); }
     }
     #[cfg(windows)]
     if let Some(base) = std::env::var_os("APPDATA").map(PathBuf::from) {
-        for rel in ["Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache", "npm-cache", "Yarn/Cache"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in ["Code/Cache", "Code/Code Cache", "Code/GPUCache", "Slack/Cache", "Slack/Code Cache", "Microsoft/Teams/Cache", "Microsoft/Teams/Code Cache", "Microsoft/Teams/GPUCache", "Spotify/Browser/Cache", "Zoom/data/Cache", "npm-cache", "Yarn/Cache"] { add_existing(&mut app_cache, base.join(rel)); }
     }
     if let Some(base) = &home {
-        for rel in [".cache/discord", ".cache/Code/Cache", ".cache/Code/Code Cache", ".cache/Code/GPUCache", ".cache/Slack", ".cache/BraveSoftware/Brave-Browser/Default/Cache", ".cache/opera", ".cache/thumbnails", ".cache/pip", ".cache/yarn", ".cargo/registry/cache"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in [".cache/discord", ".cache/Code/Cache", ".cache/Code/Code Cache", ".cache/Code/GPUCache", ".cache/Slack", ".cache/teams-for-linux", ".cache/spotify", ".cache/zoom", ".cache/BraveSoftware/Brave-Browser/Default/Cache", ".cache/opera", ".cache/thumbnails", ".cache/pip", ".cache/yarn", ".cargo/registry/cache"] { add_existing(&mut app_cache, base.join(rel)); }
         #[cfg(target_os = "macos")]
-        for rel in ["Library/Caches/com.hnc.Discord", "Library/Caches/com.microsoft.VSCode", "Library/Caches/com.tinyspeck.slackmacgap", "Library/Application Support/Code/Cache", "Library/Application Support/Code/Code Cache", "Library/Application Support/Code/GPUCache"] { add_existing(&mut app_cache, base.join(rel)); }
+        for rel in ["Library/Caches/com.hnc.Discord", "Library/Caches/com.microsoft.VSCode", "Library/Caches/com.tinyspeck.slackmacgap", "Library/Caches/com.microsoft.teams2", "Library/Caches/com.spotify.client", "Library/Caches/us.zoom.xos", "Library/Application Support/Code/Cache", "Library/Application Support/Code/Code Cache", "Library/Application Support/Code/GPUCache"] { add_existing(&mut app_cache, base.join(rel)); }
         add_existing(&mut app_cache, base.join(".npm/_logs"));
     }
     plans.push(Plan { id: "app-cache", roots: app_cache, days: 7, needs_admin: false });
@@ -160,21 +160,60 @@ pub fn delete(snapshot: &Snapshot, selected: &[String], mode: &str) -> Result<Cl
     if mode != "recycle" && mode != "permanent" {
         return Err("Unknown cleanup deletion mode".into());
     }
-    let mut result = CleanupResult { bytes: 0, files: 0, failed: 0 };
+    let mut result = CleanupResult { bytes: 0, files: 0, failed: 0, locked: 0, locked_examples: Vec::new() };
     for group in snapshot.groups.iter().filter(|g| selected.contains(&g.id) && !g.needs_admin) {
         for path in &group.paths {
             let Ok(meta) = std::fs::symlink_metadata(path) else { continue; };
             if !meta.is_file() || meta.file_type().is_symlink() { result.failed += 1; continue; }
+            let mut locked_error = false;
             let outcome: Result<(), String> = if mode == "recycle" {
-                trash::delete(path).map_err(|error| error.to_string())
+                trash::delete(path).map_err(|error| {
+                    locked_error = is_locked_trash_error(&error);
+                    error.to_string()
+                })
             } else {
-                std::fs::remove_file(path).map_err(|error| error.to_string())
+                std::fs::remove_file(path).map_err(|error| {
+                    locked_error = is_locked_io_error(&error);
+                    error.to_string()
+                })
             };
             match outcome {
                 Ok(()) => { result.files += 1; result.bytes += meta.len(); }
-                Err(_) => result.failed += 1,
+                Err(_) => {
+                    result.failed += 1;
+                    if locked_error {
+                        result.locked += 1;
+                        if result.locked_examples.len() < 8 {
+                            result.locked_examples.push(path.file_name().unwrap_or_default().to_string_lossy().into_owned());
+                        }
+                    }
+                },
             }
         }
     }
     Ok(result)
+}
+
+
+fn is_locked_code(code: i32) -> bool {
+    #[cfg(windows)]
+    { matches!(code, 32 | 33) }
+    #[cfg(unix)]
+    { matches!(code, 16 | 26) }
+    #[cfg(not(any(windows, unix)))]
+    { let _ = code; false }
+}
+
+fn is_locked_io_error(error: &std::io::Error) -> bool {
+    error.kind() == std::io::ErrorKind::WouldBlock || error.raw_os_error().is_some_and(is_locked_code)
+}
+
+fn is_locked_trash_error(error: &trash::Error) -> bool {
+    match error {
+        trash::Error::Os { code, .. } => is_locked_code(*code),
+        other => {
+            let message = other.to_string().to_ascii_lowercase();
+            message.contains("resource busy") || message.contains("text file busy") || message.contains("sharing violation") || message.contains("being used by another process")
+        }
+    }
 }

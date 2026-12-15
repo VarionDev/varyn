@@ -56,7 +56,7 @@ Download the installer for your operating system from [**Varyn GitHub Releases**
 |:-:|:-:|:-:|
 | `.msi` or setup `.exe` | `.dmg` | Debian package `.deb` |
 
-The release workflow currently creates a **draft** release; a maintainer must review and publish it.
+A release is published automatically after the Windows, macOS, and Linux build jobs all succeed. If a platform build fails, the release stays in draft for review.
 
 <img src=".github/assets/readme/divider.svg" width="100%" alt="">
 
@@ -97,7 +97,7 @@ Automatic updates require a Tauri updater signing key pair:
 > [!CAUTION]
 > Never commit the private key.
 
-Windows signing and Apple signing/notarization require additional certificates and secrets. Setup details are in [`.github/RELEASE.md`](.github/RELEASE.md).
+Windows Authenticode signing and Apple Developer ID signing/notarization require valid certificates and secrets. Without them, the installer still builds but the operating system may show trust warnings; setup details are in [`.github/RELEASE.md`](.github/RELEASE.md).
 
 The updater endpoint defaults to `VarionDev/Varyn`; update `app/src-tauri/tauri.conf.json` if the repository changes. Unsigned builds may show operating-system trust warnings.
 

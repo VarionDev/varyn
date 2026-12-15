@@ -127,7 +127,9 @@ $("#cleanup-run").addEventListener("click", async () => {
   try {
     const result = await api.cleanupDelete([...selected], mode);
     const doneKey = mode === "recycle" ? "cleanupDoneRecycle" : "cleanupDonePermanent";
-    await message(result.failed ? t("cleanupFailed", { count: formatCount(result.failed) }) : tx(doneKey, { files: formatCount(result.files), size: formatSize(result.bytes) }), { title: "Varyn" });
+    const summary = result.failed ? t("cleanupFailed", { count: formatCount(result.failed) }) : tx(doneKey, { files: formatCount(result.files), size: formatSize(result.bytes) });
+    const locked = result.locked ? "\n\n" + t("cleanupLockedHint", { count: formatCount(result.locked) }) + (result.lockedExamples.length ? "\n" + result.lockedExamples.join("\n") : "") : "";
+    await message(summary + locked, { title: "Varyn", kind: result.failed ? "warning" : "info" });
     await scanCleanup();
   } catch (error) { await message(String(error), { title: "Varyn", kind: "error" }); busy = false; updateTotals(); }
 });

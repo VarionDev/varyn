@@ -634,7 +634,7 @@ pub struct ScanDiff {
     truncated: bool,
 }
 
-fn compare_snapshots(app: &AppHandle, newer_id: &str, older_id: &str) -> Result<ScanDiff, String> {
+fn compare_snapshots(app: &AppHandle, newer_id: &str, older_id: &str, max_changes: Option<usize>) -> Result<ScanDiff, String> {
     if newer_id == older_id { return Err("Choose two different scans".into()); }
     let newer = settings::load_snapshot(app, newer_id)?;
     let older = settings::load_snapshot(app, older_id)?;
@@ -669,25 +669,26 @@ fn compare_snapshots(app: &AppHandle, newer_id: &str, older_id: &str) -> Result<
         }
     }
     changes.sort_by_key(|c| std::cmp::Reverse(c.delta_bytes.unsigned_abs()));
-    const MAX_COMPARISON_CHANGES: usize = 50_000;
-    let was_capped = changes.len() > MAX_COMPARISON_CHANGES;
-    changes.truncate(MAX_COMPARISON_CHANGES);
+    let was_capped = max_changes.is_some_and(|limit| changes.len() > limit);
+    if let Some(limit) = max_changes { changes.truncate(limit); }
     let size_delta = (newer_bytes as i128 - older_bytes as i128).clamp(i64::MIN as i128, i64::MAX as i128) as i64;
     Ok(ScanDiff { added, removed, changed, size_delta, changes, truncated: newer.truncated || older.truncated || was_capped })
 }
 
 #[tauri::command]
 pub fn compare_scans(app: AppHandle, newer_id: String, older_id: String) -> Result<ScanDiff, String> {
-    compare_snapshots(&app, &newer_id, &older_id)
+    compare_snapshots(&app, &newer_id, &older_id, Some(50_000))
 }
 
 #[tauri::command]
 pub fn export_scan_comparison(app: AppHandle, newer_id: String, older_id: String, path: PathBuf) -> Result<(), String> {
     fn csv(s: &str) -> String { format!("\"{}\"", s.replace('"', "\"\"")) }
-    let diff = compare_snapshots(&app, &newer_id, &older_id)?;
-    let mut out = String::from("\u{feff}change,path,type,before_bytes,after_bytes,before_modified_unix,after_modified_unix,delta_bytes\n");
+    let diff = compare_snapshots(&app, &newer_id, &older_id, None)?;
+    let complete = !diff.truncated;
+    let mut out = String::from("\u{feff}change,path,type,before_bytes,after_bytes,before_modified_unix,after_modified_unix,delta_bytes,comparison_complete\n");
+    out.push_str(&format!("metadata,comparison_complete,,,,,,,{complete}\n"));
     for change in diff.changes {
-        out.push_str(&format!("{},{},{},{},{},{},{},{}\n", change.state, csv(&change.path), change.entry_kind, change.before_bytes.map_or(String::new(), |v| v.to_string()), change.after_bytes.map_or(String::new(), |v| v.to_string()), change.before_modified_at.map_or(String::new(), |v| v.to_string()), change.after_modified_at.map_or(String::new(), |v| v.to_string()), change.delta_bytes));
+        out.push_str(&format!("{},{},{},{},{},{},{},{},{}\n", change.state, csv(&change.path), change.entry_kind, change.before_bytes.map_or(String::new(), |v| v.to_string()), change.after_bytes.map_or(String::new(), |v| v.to_string()), change.before_modified_at.map_or(String::new(), |v| v.to_string()), change.after_modified_at.map_or(String::new(), |v| v.to_string()), change.delta_bytes, complete));
     }
     fs::write(path, out).map_err(|e| e.to_string())
 }

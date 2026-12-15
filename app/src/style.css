@@ -1591,3 +1591,6 @@ button.primary { background:var(--accent); color:var(--accent-text); border-colo
 /* Home content owns its scroll inside the fixed desktop workspace. */
 #start.screen { position:absolute; inset:0; display:block; min-width:0; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-gutter:stable; }
 #start > .start { display:flex; width:min(1360px,100%); min-height:100%; height:max-content; margin:0 auto; overflow:visible; }
+
+.report-change-list { display:grid; }
+#report-diff > button.ghost { display:flex; margin:10px auto; }

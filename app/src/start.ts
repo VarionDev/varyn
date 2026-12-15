@@ -230,19 +230,32 @@ export async function showReports() {
         h("span", {}, tx("reportSizeDelta") + ": " + (result.sizeDelta > 0 ? "+" : result.sizeDelta < 0 ? "−" : "") + formatSize(Math.abs(result.sizeDelta))),
       ));
       if (!result.changes.length) diff.append(h("p", {}, tx("reportNoChanges")));
-      for (const change of result.changes) {
-        const delta = change.deltaBytes;
-        const before = change.beforeBytes === null ? "—" : formatSize(change.beforeBytes);
-        const after = change.afterBytes === null ? "—" : formatSize(change.afterBytes);
-        const amount = before + " → " + after + (delta === 0 ? "" : " (" + (delta > 0 ? "+" : "−") + formatSize(Math.abs(delta)) + ")");
-        const stateKey = change.state === "added" ? "reportAdded" : change.state === "removed" ? "reportRemoved" : "reportChanged";
-        diff.append(h("div", { class: "report-change " + change.state },
-          h("span", { class: "report-change-state" }, tx(stateKey)),
-          h("span", { class: "report-change-path", title: change.path }, change.path),
-          h("span", { class: "report-change-delta" }, amount),
-        ));
-      }
+      const changeList = h("div", { class: "report-change-list" });
+      const moreChanges = h("button", { class: "ghost", type: "button" }, "") as HTMLButtonElement;
+      let shownChanges = 0;
+      const appendChanges = () => {
+        const end = Math.min(shownChanges + 250, result.changes.length);
+        changeList.append(...result.changes.slice(shownChanges, end).map(change => {
+          const delta = change.deltaBytes;
+          const before = change.beforeBytes === null ? "—" : formatSize(change.beforeBytes);
+          const after = change.afterBytes === null ? "—" : formatSize(change.afterBytes);
+          const amount = before + " → " + after + (delta === 0 ? "" : " (" + (delta > 0 ? "+" : "−") + formatSize(Math.abs(delta)) + ")");
+          const stateKey = change.state === "added" ? "reportAdded" : change.state === "removed" ? "reportRemoved" : "reportChanged";
+          return h("div", { class: "report-change " + change.state },
+            h("span", { class: "report-change-state" }, tx(stateKey)),
+            h("span", { class: "report-change-path", title: change.path }, change.path),
+            h("span", { class: "report-change-delta" }, amount),
+          );
+        }));
+        shownChanges = end;
+        moreChanges.hidden = shownChanges >= result.changes.length;
+        moreChanges.textContent = tx("reportLoadMore", { count: Math.min(250, result.changes.length - shownChanges) });
+      };
+      moreChanges.onclick = appendChanges;
+      appendChanges();
+      if (result.changes.length) diff.append(changeList);
       if (result.truncated) diff.append(h("p", { class: "report-truncated" }, tx("reportTruncated")));
+      if (result.changes.length > 250) diff.append(moreChanges);
     } catch (error) {
       diff.append(h("p", {}, String(error)));
     }

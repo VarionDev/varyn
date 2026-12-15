@@ -5,7 +5,7 @@ type ExtraKey =
   | "cleanupConfirmRecycle" | "cleanupConfirmPermanent" | "cleanupDoneRecycle" | "cleanupDonePermanent"
   | "modifiedAge" | "modifiedAny" | "modified30" | "modified90" | "modified180" | "modified365"
   | "sortOldest" | "sortNewest" | "reportCurrent" | "reportPrevious" | "reportAdded"
-  | "reportRemoved" | "reportChanged" | "reportSizeDelta" | "reportNoChanges" | "reportTruncated" | "reportExportCompare" | "includeSubfolders"| "reportDifferentScans"
+  | "reportRemoved" | "reportChanged" | "reportSizeDelta" | "reportNoChanges" | "reportTruncated" | "reportExportCompare" | "includeSubfolders"| "reportDifferentScans" | "reportLoadMore"
   | "navWorkspace" | "navManage" | "navOverview" | "navScan" | "navScanHint" | "navCleanup" | "navCleanupHint" | "navApps" | "navAppsHint" | "navReports" | "navSettings" | "navReady" | "navRecent" | "navRecentHint" | "navTools"
   | "startupTitle" | "startupLaunch" | "startupLaunchHint" | "scheduleTitle" | "scheduleEnabled" | "scheduleTime" | "scheduleFolder" | "scheduleChooseFolder" | "scheduleHint" | "scheduleChooseFirst" | "scheduleFinished" | "scheduleFailed";
 
@@ -34,7 +34,8 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportChanged: "Changed",
     reportSizeDelta: "Total size change",
     reportNoChanges: "No file or folder changes were found.",
-    reportTruncated: "Comparison is partial: a scan exceeded 1,000,000 items or the change list exceeded 50,000.",
+    reportTruncated: "On-screen comparison shows up to 50,000 changes in batches. CSV includes every saved entry; a scan can still be partial above 1,000,000 items.",
+    reportLoadMore: "Show next {count} changes",
     reportExportCompare: "Export comparison CSV",
     includeSubfolders: "Search subfolders too",
     reportDifferentScans: "Select two different scans to compare.",
@@ -66,6 +67,7 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportSizeDelta: "تغییر حجم کل",
     reportNoChanges: "تغییری در فایل‌ها یا پوشه‌ها پیدا نشد.",
     reportTruncated: "مقایسه کامل نیست: یکی از اسکن‌ها بیش از ۱٬۰۰۰٬۰۰۰ مورد یا فهرست تغییرها بیش از ۵۰٬۰۰۰ مورد داشته است.",
+    reportLoadMore: "نمایش {count} تغییر بعدی",
     reportExportCompare: "خروجی CSV مقایسه",
     includeSubfolders: "جست‌وجو در زیرپوشه‌ها",
     reportDifferentScans: "برای مقایسه، دو اسکن متفاوت را انتخاب کنید.",
@@ -97,6 +99,7 @@ const extra: Record<"en" | "fa" | "ar", Record<ExtraKey, string>> = {
     reportSizeDelta: "تغير الحجم الإجمالي",
     reportNoChanges: "لم يتم العثور على تغييرات في الملفات أو المجلدات.",
     reportTruncated: "المقارنة غير مكتملة: تجاوز أحد الفحصين ١٬٠٠٠٬٠٠٠ عنصر أو تجاوزت قائمة التغييرات ٥٠٬٠٠٠ عنصر.",
+    reportLoadMore: "عرض {count} تغييرات تالية",
     reportExportCompare: "تصدير المقارنة بصيغة CSV",
     includeSubfolders: "البحث داخل المجلدات الفرعية",
     reportDifferentScans: "اختر فحصين مختلفين للمقارنة.",
