@@ -39,5 +39,7 @@ jobs:
       - name: Build Varyn frontend
         working-directory: app
         run: npm ci && npm run build
-      - name: Check Varyn Rust workspace
-        run: cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+      - name: Lint Varyn Rust workspace
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test Varyn Rust workspace
+        run: cargo test --workspace
