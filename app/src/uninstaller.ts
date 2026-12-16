@@ -85,7 +85,7 @@ function render() {
   },
     appIcon(app, 20),
     h("span", { class: "app-card-copy" }, h("strong", {}, app.name), h("small", {}, app.source)),
-    h("span", { class: "app-card-size" }, app.size > 0 ? formatSize(app.size) : ""),
+    h("span", { class: "app-card-size" }, app.size > 0 ? formatSize(app.size) : "—"),
   ));
   list.replaceChildren(...appCards);
   if (!apps.length && !busy && !status) list.append(h("p", { class: "apps-empty" }, appText("appsEmpty")));
@@ -102,7 +102,7 @@ function render() {
     h("p", { class: "apps-source" }, appText("appsSource", { source: active.source })),
   ];
   if (active.version) details.push(h("p", { class: "apps-meta" }, active.version));
-  if (active.size > 0) details.push(h("p", { class: "apps-meta" }, formatSize(active.size)));
+  details.push(h("p", { class: "apps-meta" }, active.size > 0 ? formatSize(active.size) : "—"));
   const actions = h("div", { class: "apps-actions" },
     h("button", { class: "danger", type: "button", disabled: busy || !active.canUninstall || uninstalledIds.has(active.id), onclick: () => uninstall(active) }, appText(uninstalledIds.has(active.id) ? "appsAlreadyUninstalled" : active.canUninstall ? "appsUninstall" : "appsCannotUninstall")),
     h("button", { class: "ghost", type: "button", disabled: busy, onclick: () => scanLeftovers(active) }, icon("reveal", 15), appText("appsScanLeftovers")),
@@ -116,12 +116,12 @@ function render() {
         ? h("div", { class: "leftover-list" }, ...leftovers.map(item => h("label", { class: "leftover-item" },
           h("input", { type: "checkbox", checked: checked.has(item.id), onchange: (event: Event) => toggleLeftover(item.id, (event.currentTarget as HTMLInputElement).checked) }),
           h("span", { class: "leftover-path", title: item.path }, item.path),
-          h("span", { class: "leftover-size" }, formatSize(item.bytes)),
+          h("span", { class: "leftover-size" }, item.bytes > 0 ? formatSize(item.bytes) : "—"),
         )))
         : h("p", { class: "apps-empty" }, appText("appsLeftoversEmpty")),
       leftovers.length ? h("div", { class: "leftovers-footer" },
         h("span", {}, appText("appsSelectedCount", { count: formatCount(checked.size) })),
-        h("button", { class: "primary", type: "button", disabled: busy || checked.size === 0, onclick: () => removeLeftovers(active) }, icon("trash", 15), appText("appsRemoveSelected")),
+        h("button", { class: "primary", type: "button", disabled: busy || checked.size === 0 || !uninstalledIds.has(active.id), onclick: () => removeLeftovers(active) }, icon("trash", 15), appText("appsRemoveSelected")),
       ) : null,
     ));
   }
@@ -152,8 +152,7 @@ async function uninstall(app: api.InstalledApp) {
     leftoversScanned = true;
     checked.clear();
     status = {
-      text: appText("appsCleanupDone", { files: formatCount(result.files), size: formatSize(result.bytes), registry: formatCount(result.registryRemoved), failed: formatCount(result.failed) }),
-      error: result.failed > 0,
+      text: `${appText("appsUninstalled")} ${appText("appsScanDone", { count: formatCount(result.remaining.length) })}`,
     };
   } catch (error) {
     status = { text: appText("appsUninstallFailed", { error: String(error) }), error: true };

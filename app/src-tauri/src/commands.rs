@@ -468,6 +468,7 @@ pub async fn trash(app: AppHandle, ids: Vec<NodeId>) -> Result<TrashResult, Stri
             .filter(|&id| tree.contains(id) && id != tree.root())
             .filter(|&id| !tree.ancestors(id).iter().any(|a| picked.contains(a)))
             .map(|id| (id, tree.path(id), tree[id].size))
+            .filter(|(_, path, _)| !is_protected_delete_path(path))
             .collect())
     })?;
 
@@ -519,6 +520,23 @@ pub async fn trash(app: AppHandle, ids: Vec<NodeId>) -> Result<TrashResult, Stri
         }
         Ok(TrashResult { freed, failed })
     })
+}
+
+fn is_protected_delete_path(path: &std::path::Path) -> bool {
+    let Ok(path) = fs::canonicalize(path) else { return true; };
+    if let Some(home) = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from).and_then(|p| fs::canonicalize(p).ok()) && path == home { return true; }
+    #[cfg(windows)]
+    {
+        for key in ["WINDIR", "ProgramFiles", "ProgramFiles(x86)", "ProgramData"] {
+            if let Some(root) = std::env::var_os(key).map(PathBuf::from).and_then(|p| fs::canonicalize(p).ok()) && path.starts_with(root) { return true; }
+        }
+        if path.parent().is_none() { return true; }
+    }
+    #[cfg(target_os = "macos")]
+    for root in ["/System", "/Library", "/usr", "/bin", "/sbin", "/etc", "/private/var"] { if path.starts_with(root) { return true; } }
+    #[cfg(target_os = "linux")]
+    for root in ["/boot", "/dev", "/etc", "/lib", "/lib64", "/proc", "/root", "/run", "/sbin", "/sys", "/usr", "/var"] { if path.starts_with(root) { return true; } }
+    false
 }
 
 /// Stops a move to the Trash after the batch it's on. What has gone
@@ -738,6 +756,7 @@ pub struct AppLeftoverDeleteResult {
     bytes: u64,
     files: u64,
     failed: u64,
+    registry_removed: u64,
     remaining: Vec<crate::uninstaller::Leftover>,
 }
 
@@ -771,18 +790,21 @@ pub async fn scan_app_leftovers(state: State<'_, AppState>, id: String) -> Resul
 
 #[tauri::command]
 pub async fn delete_app_leftovers(state: State<'_, AppState>, id: String, selected: Vec<String>) -> Result<AppLeftoverDeleteResult, String> {
-    let paths = {
+    let items = {
         let leftovers = state.app_leftovers.lock().unwrap();
         let known = leftovers.get(&id).ok_or("Scan for application leftovers first.")?;
         let selected: std::collections::HashSet<_> = selected.into_iter().collect();
-        known.iter().filter(|item| selected.contains(&item.id)).map(|item| item.path.clone()).collect::<Vec<_>>()
+        known.iter().filter(|item| selected.contains(&item.id)).cloned().collect::<Vec<_>>()
     };
-    if paths.is_empty() { return Err("Select at least one leftover item.".into()); }
-    let (bytes, files, failed) = tauri::async_runtime::spawn_blocking(move || crate::uninstaller::delete_leftovers(&paths)).await.map_err(|e| e.to_string())?;
+    if items.is_empty() { return Err("Select at least one leftover item.".into()); }
     let app = state.applications.lock().unwrap().get(&id).cloned().ok_or("Application record was lost. Refresh and scan again.")?;
+    if tauri::async_runtime::spawn_blocking(crate::uninstaller::discover).await.map_err(|e| e.to_string())??.iter().any(|installed| installed.view.id == id) {
+        return Err("This app is still installed. Remove it successfully before deleting leftover data.".into());
+    }
+    let deleted = tauri::async_runtime::spawn_blocking(move || crate::uninstaller::delete_leftovers(&items)).await.map_err(|e| e.to_string())?;
     let remaining = tauri::async_runtime::spawn_blocking(move || crate::uninstaller::find_leftovers(&app)).await.map_err(|e| e.to_string())?;
     state.app_leftovers.lock().unwrap().insert(id, remaining.clone());
-    Ok(AppLeftoverDeleteResult { bytes, files, failed, remaining })
+    Ok(AppLeftoverDeleteResult { bytes: deleted.bytes, files: deleted.files, failed: deleted.failed, registry_removed: deleted.registry_removed, remaining })
 }
 
 #[tauri::command]

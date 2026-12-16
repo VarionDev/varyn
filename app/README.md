@@ -1,6 +1,6 @@
-# Roomy
+# Varyn
 
-This is a standalone desktop app based on the final Roomy tutorial chapter. It scans disks and folders, displays a treemap, finds developer build caches and duplicate files, and moves selected items to the system Trash.
+Varyn is a cross-platform desktop app based on Roomy. It scans disks and folders, displays a treemap, finds developer build caches and duplicate files, reviews cleanup candidates, and moves selected items to the system Trash. See the repository README for installation, languages, and release details.
 
 The interface includes English, Persian, and Arabic language choices. Persian and Arabic switch the layout to right-to-left. The selected language is remembered on this computer.
 

@@ -2,6 +2,12 @@ Varyn
 Copyright 2026 Varion
 https://github.com/VarionDev/Varyn
 
-This product includes software developed by Varion.
+Portions of this product are derived from Roomy, Copyright 2021-2026 Pravin Paratey.
+Varyn modifications and branding are Copyright 2026 Varion.
+
+The tutorial content in `chapters/` is Copyright 2021-2026 Pravin Paratey
+and is distributed under the Creative Commons Attribution 4.0 International
+License. Changes to that content are identified in the relevant files.
+
 If you distribute Varyn, or software built from it, this notice must be
 kept with it, as required by Section 4(d) of the Apache License, Version 2.0.

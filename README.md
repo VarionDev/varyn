@@ -26,6 +26,7 @@ The interface speaks **Persian** (default), **English** and **Arabic**.
 - Save scan reports, compare scans by relative paths (including different roots), and export a CSV report.
 - Review cache, temporary file, crash-report, shader-cache, and Windows Update cleanup candidates. Choose recycle-bin or permanent deletion when supported; candidates are listed for review before cleanup.
 - Find installed applications and launch their platform uninstallers. Inventory sources vary by OS (see below).
+- Display reported install sizes when the operating system or package manager exposes them; missing size metadata is shown as unavailable.
 - After uninstalling, search likely app-data locations for leftovers and let the user review them before cleanup.
 - Show elevated status in the window chrome and support custom branding.
 
@@ -37,13 +38,15 @@ The interface speaks **Persian** (default), **English** and **Arabic**.
 |:--|:--|
 | **Windows** | Uninstall registry, removable MSIX packages |
 | **macOS** | `/Applications` and the current user's Applications folder |
-| **Linux** | Flatpak, manually installed APT packages, RPM, Pacman, Snap |
+| **Linux** | Flatpak and desktop applications installed through APT, RPM, Pacman or Snap |
 
 > [!NOTE]
-> Package-manager inventory is best-effort and can include command-line tools. Package managers may ask for administrator authentication or reject removal. macOS app removal moves the selected bundle to the trash.
+> Linux package-manager inventory is best-effort and includes packages with desktop launchers. System package removal requests administrator authentication. macOS app removal moves the selected bundle to the trash.
+
+> Varyn checks for known apps that are open while scanning their caches and names them in the cleanup list. File locks can still change after a scan, so locked files are reported if the operating system refuses cleanup.
 
 > [!IMPORTANT]
-> Leftover data is never removed without review. Permanent deletion cannot be undone.
+> Leftover candidates are shown for review after uninstall. Registry candidates are backed up before removal. Permanent deletion cannot be undone.
 
 <img src=".github/assets/readme/divider.svg" width="100%" alt="">
 
@@ -54,7 +57,7 @@ Download the installer for your operating system from [**Varyn GitHub Releases**
 
 | Windows | macOS | Linux |
 |:-:|:-:|:-:|
-| `.msi` or setup `.exe` | `.dmg` | Debian package `.deb` |
+| Setup `.exe` | `.dmg` | Debian package `.deb` |
 
 A release is published automatically after the Windows, macOS, and Linux build jobs all succeed. If a platform build fails, the release stays in draft for review.
 

@@ -112,12 +112,12 @@ export interface ScanRecord { root: string; scannedAt: number; seconds: number; 
 export interface ScanChange { state: "added" | "removed" | "changed"; path: string; entryKind: string; beforeBytes: number | null; afterBytes: number | null; beforeModifiedAt: number | null; afterModifiedAt: number | null; deltaBytes: number }
 export interface ScanDiff { added: number; removed: number; changed: number; sizeDelta: number; changes: ScanChange[]; truncated: boolean }
 export type CleanupDeleteMode = "recycle" | "permanent";
-export interface CleanupGroup { id: string; bytes: number; files: number; needsAdmin: boolean; examples: {name:string;bytes:number}[] }
+export interface CleanupGroup { id: string; bytes: number; files: number; needsAdmin: boolean; activeApps: string[]; examples: {name:string;bytes:number}[] }
 export interface CleanupResult { bytes: number; files: number; failed: number; locked: number; lockedExamples: string[] }
 export interface InstalledApp { id: string; name: string; version: string | null; publisher: string | null; size: number; source: string; canUninstall: boolean; iconData: string | null }
 export interface AppLeftover { id: string; path: string; bytes: number; files: number }
-export interface AppLeftoverDeleteResult { bytes: number; files: number; failed: number; remaining: AppLeftover[] }
-export interface AppUninstallResult { bytes: number; files: number; failed: number; registryRemoved: number; registryBackups: string[]; registryFailed: number; remaining: AppLeftover[] }
+export interface AppLeftoverDeleteResult { bytes: number; files: number; failed: number; registryRemoved: number; remaining: AppLeftover[] }
+export interface AppUninstallResult { remaining: AppLeftover[] }
 
 export const places = () => invoke<Places>("places");
 export const isAdmin = () => invoke<boolean>("is_admin");

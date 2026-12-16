@@ -15,7 +15,7 @@ const text: Record<"en" | "fa" | "ar", Record<Key, string>> = {
     appsEmpty: "No supported installed apps were found.", appsSearchEmpty: "No apps match this search.",
     appsBy: "by {publisher}", appsSource: "Installed through {source}", appsUninstall: "Uninstall", appsAlreadyUninstalled: "Uninstaller finished",
     appsCannotUninstall: "No uninstaller is registered", appsConfirmUninstall: "Start the system uninstaller for {name}? Review its prompts before confirming removal.",
-    appsUninstalled: "The system uninstaller closed. Check that the app was removed, then review its leftover data.",
+    appsUninstalled: "The system uninstaller finished. No leftover files have been changed yet.",
     appsUninstallFailed: "The uninstaller could not be completed: {error}", appsScanLeftovers: "Find leftovers",
     appsLeftoversTitle: "Possible leftovers for {name}", appsLeftoversIntro: "Review every path. Selected items will be moved to the Recycle Bin.",
     appsLeftoversEmpty: "No matching app data was found in the scanned locations.", appsRemoveSelected: "Move selected to Recycle Bin",

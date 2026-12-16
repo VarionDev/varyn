@@ -102,7 +102,7 @@ function render() {
         h("label", { class: "cleanup-check" }, checkbox),
         h("span", { class: "cleanup-icon" }, icon(group.id === "browser-cache" ? "disk" : group.id === "crash" ? "warning" : group.id === "temporary" ? "refresh" : "sparkle", 21)),
         h("div", { class: "cleanup-copy" }, h("strong", {}, t(title)), h("p", {}, t(hint)),
-          !group.needsAdmin && group.id !== "crash" ? h("small", { class: "cleanup-warning" }, t("cleanupAppNote")) : null),
+          !group.needsAdmin && group.activeApps.length ? h("small", { class: "cleanup-warning" }, `${t("cleanupAppNote")} ${group.activeApps.join(", ")}`) : null),
         h("div", { class: "cleanup-stats" }, h("strong", {}, group.needsAdmin ? "N/A" : formatSize(group.bytes)),
           h("span", { class: `cleanup-badge${group.needsAdmin ? " admin" : ""}` }, t(group.needsAdmin ? "cleanupNeedsAdmin" : "cleanupSafeBadge")),
           !group.needsAdmin ? h("small", {}, t("cleanupFiles", { count: formatCount(group.files) })) : null),
